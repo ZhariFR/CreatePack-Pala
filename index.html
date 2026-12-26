@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CreatePack</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#eef0f5;--surf:#fff;--line:#d5d9e4;--ink:#161a26;--soft:#5b6276;--acc:#a86400;--on:#fff;--chk:#dfe2ea}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11141d;--surf:#1a1f2c;--line:#2d3446;--ink:#e9ebf2;--soft:#969db3;--acc:#f2ac3c;--on:#1b1200;--chk:#262c3d}}
+*{box-sizing:border-box}
+body{accent-color:var(--acc);margin:0;font:14px/1.45 Rubik,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surf);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+h1{font-size:20px;margin:0 8px 16px}h2{font-size:17px;margin:26px 0 10px}
+button,input,.btn{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav button{display:flex;justify-content:space-between;width:100%;border:0;text-align:left;gap:8px}
+nav button[aria-current=true]{background:var(--acc);color:var(--on);font-weight:600}
+nav small{opacity:.7}
+details{margin-top:auto;font-size:12px;color:var(--soft);padding-top:16px}details .btn{display:block;margin-top:8px}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+#q{flex:1;min-width:160px}
+#dl{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+#status{margin:10px 20px 0;color:var(--soft)}
+#studio,#grid{padding:0 20px}#grid{padding-bottom:30px}
+#studio:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+.card h3,.card p{width:100%;margin:0}.card p{color:var(--soft);font-size:13px}
+input[type=color]{width:52px;height:38px;padding:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile,120px),1fr));gap:10px}
+.tile{position:relative;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.tile.mod{border:2px solid var(--acc)}
+.slot{display:block;width:100%;aspect-ratio:1;padding:10px;border:0;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.tile.over .slot{outline:2px dashed var(--acc)}
+.slot canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.name{font-size:12px;overflow-wrap:anywhere;margin-top:6px}.name small{display:block;color:var(--soft)}
+.reset{position:absolute;top:4px;right:4px;padding:0 8px}
+#more:not([hidden]){display:block;margin:0 auto 30px}
+@media(max-width:720px){body{display:block}aside{position:static;height:auto}nav{display:flex;overflow-x:auto}nav button{white-space:nowrap}details{margin:0}header{position:static}}
+#subs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 0}#subs:empty{display:none}
+#subs button{border-radius:99px;padding:5px 12px}#subs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+dialog{width:min(440px,94vw);background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px}
+dialog::backdrop{background:#0009}dialog h2{margin:0;overflow-wrap:anywhere}dialog p{color:var(--soft);font-size:12px;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.pair canvas{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:var(--chk);border-radius:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row label{display:flex;gap:8px;width:100%}.row input[type=range]{flex:1;padding:0}
+#size{width:90px;padding:0;vertical-align:middle}
+#editor{margin-top:12px;text-align:center}#paint{max-width:100%;image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/16px 16px;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+#editor button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+body.drop::after{content:"Lâche tes textures ici";position:fixed;inset:12px;z-index:9;display:grid;place-items:center;border:3px dashed var(--acc);border-radius:16px;background:#000b;color:#fff;font-size:22px;pointer-events:none}
+.tile.warn{border:2px solid #d9452f}.tile.warn .name small{color:#d9452f;font-weight:600}
+.nav2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;width:100%}.choices button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.choices img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;background:#555;border-radius:4px}
+button[aria-pressed=true]{border:2px solid var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.list{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px}.list label{display:grid;gap:2px;font-size:11px;color:var(--soft)}
+.list input,dialog input[type=search]{width:100%;font-size:14px}pre{white-space:pre-wrap;max-height:40vh;overflow:auto;font:13px/1.5 system-ui}
+.wide{grid-column:1/-1}.choices h4{width:100%;margin:6px 0 0;font-size:12px;color:var(--soft)}.choices img{width:32px;height:32px}
+#view{width:100%;image-rendering:pixelated;border-radius:8px;margin-top:8px}dialog#prevDlg{width:min(760px,96vw)}
+#studio:not([hidden]){display:block;margin-top:12px}.tabs{display:flex;gap:8px}.tabs button{flex:0 1 160px}
+.tabs button[aria-expanded=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.card{margin-top:8px}.card[hidden]{display:none}.card>h3{display:none}.choices h4{width:auto;align-self:center;margin:0 2px 0 8px}.choices button{padding:4px}
+#skyView{width:100%;max-width:520px;border-radius:10px;touch-action:none;cursor:ns-resize}
+@media(max-width:720px){aside{border-right:0;border-bottom:1px solid var(--line);padding:10px;min-width:0}h1{margin:0 4px 8px;font-size:17px}body>div{min-width:0}
+nav{gap:6px}nav button{width:auto;flex:none}#check{margin-top:6px}
+header{display:grid;grid-template-columns:1fr 1fr;padding:10px}header>*{min-width:0;text-align:center}#q,#dl{grid-column:1/-1}header label:has(#size){display:none}
+#studio,#grid{padding-left:10px;padding-right:10px}.tabs button{flex:1;padding:8px 4px}.tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+dialog{padding:12px;max-height:92vh}}
+[hidden]{display:none!important}
+@media(max-width:720px){h1{display:none}aside{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav{grid-column:1/-1}#check{margin:0;font-size:12px;padding:6px}details{padding:6px 0;text-align:right}details[open]{grid-column:1/-1;text-align:left}
+header{grid-template-columns:repeat(6,1fr);gap:6px;font-size:12px}header>*{grid-column:span 2;padding:7px 4px}#q{grid-column:1/-1}#packName{grid-column:span 2}#dl{grid-column:span 4}#status{margin:6px 10px 0;font-size:12px}}
+#zone{margin-top:12px;text-align:center}#sel{max-width:100%;image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/16px 16px;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+:root{--bg:#f3f4f7;--line:#e1e4ec;--shadow:0 1px 2px #161a2614,0 4px 14px #161a260d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--surf:#171b26;--line:#272d3d;--shadow:0 1px 2px #0006,0 6px 18px #0004}}
+button,input,.btn{border-radius:10px;transition:border-color .15s,background-color .15s,transform .15s,box-shadow .15s}
+button:active,.btn:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}
+h1{display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+h1::before{content:"";width:26px;height:26px;border-radius:7px;background:conic-gradient(var(--acc) 25%,#8a5a1c 0 50%,var(--acc) 0 75%,#8a5a1c 0)}
+h2{font-size:15px;display:flex;align-items:center;gap:12px;letter-spacing:.01em}#grid h2::after{content:"";flex:1;height:1px;background:var(--line)}
+nav button{background:transparent;padding:9px 12px;align-items:center}nav button:hover{background:var(--chk)}
+nav button[aria-current=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
+nav small{font-size:11px;background:var(--chk);border-radius:99px;padding:1px 7px;opacity:1;color:var(--soft)}nav small:empty{display:none}
+header{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px)}
+#q{border-radius:99px;padding:9px 16px}#back,#clear{background:transparent;border-color:transparent;color:var(--soft)}#back:hover:enabled,#clear:hover{border-color:var(--line);color:var(--ink)}
+#dl{box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 40%,transparent)}#dl:hover{filter:brightness(1.08)}
+.card{box-shadow:var(--shadow)}.tabs button{box-shadow:var(--shadow);font-weight:600}
+.tile{box-shadow:var(--shadow);transition:transform .15s,border-color .15s}.tile:hover{transform:translateY(-3px);border-color:var(--acc)}
+.slot{border-radius:8px}.name{font-weight:500;line-height:1.25}.name small{font-weight:400;font-size:11px}
+dialog{box-shadow:0 24px 60px #0007}dialog::backdrop{backdrop-filter:blur(3px)}
+#status{position:fixed;right:16px;bottom:16px;z-index:5;margin:0;max-width:min(420px,calc(100vw - 32px));padding:10px 16px;background:var(--ink);color:var(--bg);border-radius:12px;box-shadow:0 8px 24px #0005;opacity:0;pointer-events:none;transition:opacity .25s}
+#status.on{opacity:1}
+@media(min-width:721px){#dl{padding:9px 18px}}
+@media(max-width:720px){#status{margin:0;left:10px;right:10px;bottom:10px;text-align:center}.tile:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--acc:#7c1fe0;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--acc:#b45cff;--on:#14001f;--bg:#0c0914;--surf:#151021;--line:#2c2342;--chk:#251c3a}}
+h1{flex-direction:column;gap:8px;text-align:center;margin:0 0 12px}h1::before{display:none}h1 img{width:150px;height:150px;border-radius:18px;box-shadow:0 0 24px #8a2be255}
+@media(max-width:720px){h1{display:flex;grid-column:1/-1;flex-direction:row;justify-content:flex-start;margin:0}h1 img{width:40px;height:40px;border-radius:10px}}
+</style>
+</head>
+<body>
+<aside>
+  <h1><img src="logo.png" alt="">CreatePack</h1>
+  <nav id="nav" aria-label="Catégories"></nav>
+  <button id="check">Vérifier les mises à jour</button>
+  <details><summary>Options avancées</summary>
+    <button id="rename">Renommer les objets</button>
+    <p>GitHub n’est pas à jour ?</p>
+    <label class="btn">Transmettre le pack Paladium<input id="packIn" type="file" accept=".zip,.mcpack" hidden></label>
+  </details>
+</aside>
+<div>
+<header>
+  <input id="q" type="search" placeholder="Chercher une texture (épée, diamond…)">
+  <label>Taille <input id="size" type="range" min="80" max="200" value="120"></label>
+  <label><input id="only" type="checkbox"> Modifiées</label>
+  <label class="btn">Mettre à jour mon pack<input id="mineIn" type="file" accept=".zip,.mcpack" hidden></label>
+  <label class="btn">Importer des images<input id="texIn" type="file" accept=".png,.tga,.jpg,.jpeg,.zip,.mcpack" multiple hidden></label>
+  <button id="back" disabled>Annuler</button>
+  <button id="clear">Tout réinitialiser</button>
+  <input id="packName" type="text" value="Mon pack" aria-label="Nom du pack">
+  <button id="dl">Télécharger mon pack</button>
+</header>
+<p id="status" role="status">Chargement…</p>
+<div id="subs"></div>
+<section id="studio">
+  <div class="tabs"><button data-tab="cCross" aria-expanded="false">Viseur</button><button data-tab="cFire" aria-expanded="false">Low fire</button><button data-tab="cSky" aria-expanded="false">Ciel</button></div>
+  <div class="card" id="cFire" hidden><h3>Low fire</h3><p>Choisis un modèle, ou règle la hauteur.</p><div class="choices" id="fires"></div>
+    <input id="fireH" type="range" min="15" max="70" value="35" aria-label="Hauteur des flammes">
+    <output id="fireName"></output><button id="fireGo">Appliquer</button><button id="look">Aperçu</button><button data-undo="fire">Feu d’origine</button></div>
+  <div class="card" id="cCross" hidden><h3>Viseur</h3><p>Le viseur choisi est entouré.</p><div class="choices" id="crosses"></div>
+    <button data-cross="croix">Croix</button><button data-cross="petite">Petite croix</button><button data-cross="point">Point</button><button data-cross="ouverte">Croix ouverte</button><button data-undo="cross">Viseur d’origine</button></div>
+  <div class="card" id="cSky" hidden><h3>Ciel</h3><p>Glisse sur l’aperçu pour regarder en haut ou en bas.</p>
+    <canvas id="skyView" width="320" height="180"></canvas><div class="choices" id="skies"></div>
+    <input id="skyA" type="color" value="#1b2a6b" aria-label="Haut du ciel"><input id="skyB" type="color" value="#f29a7a" aria-label="Horizon">
+    <label><input id="stars" type="checkbox"> Étoiles</label><button id="skyGo">Appliquer</button><button data-undo="sky">Ciel d’origine</button></div>
+</section>
+<main id="grid"></main>
+<button id="more" hidden>Afficher plus</button>
+</div>
+<dialog id="sheet">
+  <div class="nav2"><button id="prev" aria-label="Texture précédente">←</button><h2 id="sName"></h2><button id="next" aria-label="Texture suivante">→</button></div><p id="sPath"></p>
+  <div class="pair"><div><canvas id="before"></canvas>Originale</div><div><canvas id="after"></canvas>La tienne</div></div>
+  <div class="row"><label>Teinte<input id="hue" type="range" min="0" max="360" value="0"></label><label>Intensité<input id="sat" type="range" min="0" max="250" value="100"></label></div>
+  <div class="row" id="nameRow"><label>Nom en jeu<input id="sRename" type="text" style="flex:1"></label></div>
+  <div class="row"><button id="sImport">Choisir une image</button><button id="sDraw">Dessiner</button><button id="sZone">Choisir une zone</button><button id="sTint">Appliquer la couleur</button><button id="sAll"></button><button id="sFav"></button><button id="sSave">Télécharger en PNG</button><button id="sReset">Remettre l’originale</button><button id="sClose">Fermer</button></div>
+  <div id="zone" hidden><canvas id="sel"></canvas>
+    <div class="row"><button data-pick="color" aria-pressed="true">Même couleur</button><button data-pick="brush" aria-pressed="false">Pinceau</button><button data-pick="rect" aria-pressed="false">Rectangle</button><button data-pick="remove" aria-pressed="false">Retirer</button><button id="selClear">Vider la zone</button></div>
+    <p id="selInfo"></p></div>
+  <div id="editor" hidden><canvas id="paint"></canvas>
+    <div class="row"><button data-tool="pen" aria-pressed="true">Crayon</button><button data-tool="erase">Gomme</button><button data-tool="pick">Pipette</button><input id="ink" type="color" value="#ff3b3b" aria-label="Couleur"><button id="eSave">Enregistrer le dessin</button></div></div>
+  <p>Astuce : colle une image avec Ctrl+V.</p>
+</dialog>
+<dialog id="upd"><h2 id="uTitle"></h2><pre id="uText"></pre><div class="row"><button id="uGo">Faire la mise à jour</button><button id="uNo">Fermer</button></div></dialog>
+<dialog id="names"><h2>Renommer les objets</h2><input id="nq" type="search" placeholder="Nom ou identifiant"><div class="list" id="nList"></div><div class="row"><button id="nClose">Fermer</button></div></dialog>
+<dialog id="place"><h2>Où va cette image ?</h2><p id="pName"></p><input id="pq" type="search" placeholder="table de craft, épée, coffre…"><div class="list" id="pList"></div><div class="row"><button id="pSkip">Ignorer cette image</button></div></dialog>
+<dialog id="prevDlg"><h2>Aperçu en jeu</h2><canvas id="view" width="480" height="270"></canvas>
+<div class="row"><label>Flammes<input id="pRange" type="range"></label><label><input id="burn" type="checkbox" checked> En feu</label><button id="pApply">Appliquer ces flammes</button><button id="pClose">Fermer</button></div><p>Simulation : le rendu dans Minecraft peut différer un peu.</p></dialog>
+<input id="one" type="file" accept=".png,.tga,.jpg,.jpeg" hidden>
+
+<script>
+const $=id=>document.getElementById(id);
+const IMG=/\.(png|tga|jpe?g)$/i;
+let zip=null, root='', textures=new Map(), mods=new Map(), limit=300, target=null, db=null;
+let quiet=0;
+const say=t=>{const el=$('status');el.textContent=t;el.classList.add('on');clearTimeout(quiet);quiet=setTimeout(()=>el.classList.remove('on'),6000)};
+const keyOf=p=>p.replace(IMG,'').toLowerCase();
+
+const VAN='https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/';
+const list=(dir,names,ext='.png')=>names.split(' ').map(n=>'textures/'+dir+n+ext);
+const FIRE=[...list('blocks/','fire_0 fire_1 soul_fire_0 soul_fire_1'),'textures/flame_atlas.png'];
+const CROSS='textures/gui/icons.png';
+const SKY=list('environment/overworld_cubemap/cubemap_','0 1 2 3 4 5');
+const VANILLA=[...FIRE,CROSS,'textures/ui/cross_hair.png',...SKY,
+  ...list('environment/','sun moon_phases end_sky'),
+  ...list('items/','diamond_sword netherite_sword diamond_pickaxe netherite_pickaxe diamond_axe netherite_axe apple_golden ender_pearl totem bow_standby bow_pulling_0 bow_pulling_1 bow_pulling_2 potion_bottle_splash_heal'),
+  ...list('models/armor/','diamond_1 diamond_2 netherite_1 netherite_2'),
+  ...list('ui/','heart hotbar_0 selected_hotbar_slot')];
+const vanCache=new Map();
+async function original(k){
+  const p=textures.get(k),f=zip.file(root+p);
+  if(f)return f.async('blob');
+  if(!vanCache.has(k)){const r=await fetch(VAN+p);if(!r.ok)throw new Error('pas d’original');vanCache.set(k,await r.blob())}
+  return vanCache.get(k);
+}
+
+const RULES=[['Armures',/models\/armor/],['Feu',/flame|blocks\/(soul_)?fire_\d/],['Blocs',/textures\/blocks\//],['Ciel',/environment/],
+['Créatures et joueurs',/textures\/entity\//],['Interface',/textures\/(ui|gui)\//],['Particules',/particle/],
+['Épées',/sword|epee|dague|katana/],['Outils',/pickaxe|_axe|shovel|_hoe|hammer|pioche|marteau/],['Armures',/helmet|chestplate|leggings|boots|casque|plastron|jambiere|botte/],
+['Arcs et projectiles',/bow|arrow|ender_pearl|snowball|trident/],['Nourriture et potions',/apple|potion|bread|beef|porkchop|chicken|carrot|potato|cookie|melon/],
+['Minerais et ressources',/ingot|nugget|emerald|shard|_dust|items\/(diamond|coal|redstone|quartz)\./],['Autres objets',/textures\/items\//]];
+const catOf=p=>(RULES.find(r=>r[1].test(p.toLowerCase()))||['Divers'])[0];
+const GROUPS={Combat:['Épées','Arcs et projectiles','Outils'],Armures:['Armures'],Objets:['Nourriture et potions','Minerais et ressources','Autres objets'],
+Monde:['Blocs','Ciel','Feu','Particules'],'Créatures':['Créatures et joueurs'],Interface:['Interface'],Divers:['Divers']};
+const TIERS=['wood','stone','chain','iron','gold','diamond','netherite'];
+const rank=p=>{const i=TIERS.findIndex(t=>p.split('/').pop().toLowerCase().includes(t));return i<0?99:i};
+const sorted=ks=>ks.sort((a,b)=>rank(a)-rank(b)||a.split('/').pop().localeCompare(b.split('/').pop()));
+const RECO=[['Épées',/items\/.*sword/],['Outils de combat',/items\/.*(pickaxe|_axe|hammer)/],['Armures portées',/models\/armor/],
+['Objets PvP',/apple_golden|ender_pearl|totem|items\/bow_|potion_bottle_splash_heal/],['Interface',/gui\/icons|ui\/(heart|hotbar_0|selected_hotbar)/],['Feu et ciel',/flame_atlas|fire_\d|cubemap|environment\/(sun|moon)/]];
+let view='reco',part='',favs=new Set(),history=[],current=null;
+
+function openDB(){return new Promise((ok,ko)=>{const r=indexedDB.open('atelier-packs',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('mods')};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+function tx(store,mode,fn){if(!db)return Promise.resolve();return new Promise((ok,ko)=>{
+  const t=db.transaction(store,mode),r=fn(t.objectStore(store));
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ko(t.error)})}
+
+async function readPack(blob){
+  const z=await JSZip.loadAsync(blob);
+  const man=Object.keys(z.files).filter(n=>/(^|\/)manifest\.json$/i.test(n)).sort((a,b)=>a.length-b.length)[0];
+  const r=man?man.slice(0,man.lastIndexOf('/')+1):'';
+  const found=new Map();
+  for(const n of Object.keys(z.files).sort()){
+    if(z.files[n].dir||!n.startsWith(r)||!IMG.test(n))continue;
+    const p=n.slice(r.length);
+    if(/(^|\/)textures\//i.test(p))found.set(keyOf(p),p);
+  }
+  if(!found.size)throw new Error('aucune texture trouvée dans ce pack');
+  for(const p of VANILLA)if(!found.has(keyOf(p)))found.set(keyOf(p),p);
+  for(const k of [...found.keys()]){const base=k.replace(/_(mers|mer|normal|heightmap)$/,'');if(base!==k&&found.has(base))found.delete(k)}
+  zip=z;root=r;textures=found;
+}
+
+const parseJSON=t=>JSON.parse(t.replace(/^\uFEFF/,'').replace(/("(?:\\.|[^"\\])*")|\/\/.*|\/\*[\s\S]*?\*\//g,(a,s)=>s||''));
+async function inspect(blob){
+  const z=await JSZip.loadAsync(blob);
+  const man=Object.keys(z.files).filter(n=>/(^|\/)manifest\.json$/i.test(n)).sort((a,b)=>a.length-b.length)[0];
+  if(!man)throw new Error('manifest.json introuvable');
+  const h=parseJSON(await z.file(man).async('string')).header||{},r=man.slice(0,man.lastIndexOf('/')+1),files=new Map();
+  for(const [n,e] of Object.entries(z.files))if(!e.dir&&n.startsWith(r))files.set(n.slice(r.length),e._data.crc32);
+  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].join();
+  return {blob,zip:z,root:r,files,hash,uuid:String(h.uuid||'').toLowerCase(),version:[].concat(h.version||0).join('.')};
+}
+const newer=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+function diff(a,b){
+  const added=[],changed=[],removed=[];
+  for(const [p,c] of b)if(!a.has(p))added.push(p);else if(a.get(p)!==c)changed.push(p);
+  for(const p of a.keys())if(!b.has(p))removed.push(p);
+  return {added,changed,removed};
+}
+async function setPack(blob,label){
+  const next=await inspect(blob),prev=zip?installed:null;
+  await readPack(blob);
+  await tx('kv','readwrite',s=>s.put(blob,'pack'));
+  installed=next;refresh();
+  say(`${label} : version ${next.version}, ${textures.size} textures`);
+  if(prev){
+    const d=diff(prev.files,next.files),mine=d.changed.filter(p=>mods.has(keyOf(p)));
+    const part=(t,l)=>l.length?`\n${t} (${l.length})\n${l.slice(0,60).join('\n')}${l.length>60?'\n…':''}\n`:'';
+    popup(`Pack mis à jour en ${next.version}`,(await notes(next))+part('Ajoutés',d.added)+part('Modifiés',d.changed)+part('Supprimés',d.removed)+part('Attention, tu avais personnalisé',mine));
+  }
+}
+async function notes(info){
+  const inside=info.zip.file(info.root+'changelog.txt');
+  if(inside)return (await inside.async('string'))+'\n';
+  const r=await fetch('changelog.txt',{cache:'no-cache'}).catch(()=>null);
+  return r&&r.ok?(await r.text())+'\n':'';
+}
+let pending=null;
+function popup(title,text,action,label='Faire la mise à jour'){
+  $('uGo').textContent=label;
+  $('uTitle').textContent=title;$('uText').textContent=text;pending=action;$('uGo').hidden=!action;
+  if(!$('upd').open)$('upd').showModal();
+}
+$('uNo').onclick=()=>$('upd').close();
+$('uGo').onclick=()=>{$('upd').close();pending().catch(fail)};
+
+function decodeTGA(buf){
+  const d=new Uint8Array(buf),type=d[2],w=d[12]|d[13]<<8,h=d[14]|d[15]<<8,bpp=d[16]/8,top=d[17]&32;
+  if(![2,3,10,11].includes(type)||![1,3,4].includes(bpp))throw new Error('TGA non géré');
+  const out=new ImageData(w,h);let o=18+d[0],run=0,raw=0,px;
+  const read=()=>{const p=bpp===1?[d[o],d[o],d[o],255]:[d[o+2],d[o+1],d[o],bpp===4?d[o+3]:255];o+=bpp;return p};
+  for(let i=0;i<w*h;i++){
+    if(type>8){
+      if(!run&&!raw){const c=d[o++];if(c&128){run=(c&127)+1;px=read()}else raw=c+1}
+      if(run)run--;else{px=read();raw--}
+    }else px=read();
+    const y=Math.floor(i/w);
+    out.data.set(px,((top?y:h-1-y)*w+i%w)*4);
+  }
+  return out;
+}
+async function toCanvas(blob,name){
+  const c=document.createElement('canvas');
+  if(/\.tga$/i.test(name)){const im=decodeTGA(await blob.arrayBuffer());c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0)}
+  else{const im=await createImageBitmap(blob);c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0)}
+  return c;
+}
+const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height);
+function encodeTGA(c){
+  const {width:w,height:h,data:s}=c.data?c:pixels(c),d=new Uint8Array(18+w*h*4);
+  d.set([0,0,2,0,0,0,0,0,0,0,0,0,w&255,w>>8,h&255,h>>8,32,40]);
+  for(let i=0;i<w*h*4;i+=4)d.set([s[i+2],s[i+1],s[i],s[i+3]],18+i);
+  return new Blob([d]);
+}
+
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);draw(e.target)}}),{rootMargin:'300px'});
+async function draw(tile){
+  const k=tile.dataset.k,p=textures.get(k),m=mods.get(k),slot=tile.querySelector('.slot');
+  try{
+    const c=await toCanvas(m?m.blob:await original(k),m?m.name:p);
+    slot.replaceChildren(c);slot.title=`${p} (${c.width}×${c.height})`;
+    if(m){
+      const o=await original(k).then(b=>toCanvas(b,p)).catch(()=>null);
+      if(o&&o.width*c.height!==c.width*o.height){tile.classList.add('warn');tile.querySelector('small').textContent=`Format différent : attendu ${o.width}×${o.height}`}
+    }
+  }catch(e){slot.textContent=zip.file(root+p)?'illisible':'Choisir une image'}
+}
+function makeTile(k){
+  const p=textures.get(k),t=document.createElement('div');
+  t.className='tile'+(mods.has(k)?' mod':'');t.dataset.k=k;
+  const b=document.createElement('button');b.className='slot';b.title=p;
+  b.onclick=()=>openSheet(k).catch(fail);
+  const n=document.createElement('div');n.className='name';n.textContent=p.split('/').pop().replace(IMG,'').replace(/_/g,' ');
+  const o=document.createElement('small');o.textContent=(favs.has(k)?'★ ':'')+(zip.file(root+p)?'Serveur':'Minecraft');n.append(o);
+  t.append(b,n);
+  if(mods.has(k)){const x=document.createElement('button');x.className='reset';x.textContent='×';x.title='Remettre l’originale';
+    x.onclick=()=>put([[k]]).catch(fail);t.append(x)}
+  t.ondragover=e=>{e.preventDefault();t.classList.add('over')};
+  t.ondragleave=()=>t.classList.remove('over');
+  t.ondrop=e=>{e.preventDefault();t.classList.remove('over');const f=e.dataTransfer.files[0];if(f)replace(k,f,f.name)};
+  seen.observe(t);return t;
+}
+function update(k){const old=[...$('grid').querySelectorAll('.tile')].find(t=>t.dataset.k===k);if(old)old.replaceWith(makeTile(k))}
+function section(title,keys){
+  const h=document.createElement('h2'),g=document.createElement('div');h.textContent=title;g.className='tiles';
+  g.append(...keys.map(makeTile));return [h,g];
+}
+function render(){
+  seen.disconnect();
+  const q=$('q').value.toLowerCase().trim(),only=$('only').checked;
+  const all=[...textures].filter(([k,p])=>(!q||match(q,k,p))&&(!only||mods.has(k))).map(x=>x[0]);
+  const reco=view==='reco'&&!q&&!only,cats=!q&&GROUPS[view];
+  $('studio').hidden=!reco||!zip;
+  $('subs').replaceChildren(...(cats&&cats.length>1?['',...cats].map(c=>{
+    const b=document.createElement('button');b.textContent=c||'Tout';b.setAttribute('aria-current',c===part);
+    b.onclick=()=>{part=c;limit=300;render()};return b}):[]));
+  let total=0,out=[];
+  if(reco){for(const [title,re] of RECO){const ks=all.filter(k=>re.test(k));if(ks.length)out.push(...section(title,sorted(ks).slice(0,40)))}}
+  else{
+    let left=limit;
+    const pick=all.filter(k=>q||view==='all'||view==='reco'||(view==='fav'?favs.has(k):cats.includes(catOf(textures.get(k)))));
+    for(const c of new Set(Object.values(GROUPS).flat())){
+      const ks=pick.filter(k=>catOf(textures.get(k))===c&&(!part||!cats||c===part));
+      total+=ks.length;
+      if(ks.length&&left>0){out.push(...section(`${c} (${ks.length})`,sorted(ks).slice(0,left)));left-=ks.length}
+    }
+    if(!total&&zip)out=[Object.assign(document.createElement('p'),{textContent:view==='fav'?'Ouvre une texture et ajoute-la aux favoris.':'Aucune texture ne correspond.'})];
+  }
+  $('grid').replaceChildren(...out);
+  $('more').hidden=total<=limit;
+  tally();
+}
+function tally(){marks();$('dl').textContent=mods.size?`Télécharger mon pack (${mods.size})`:'Télécharger mon pack'}
+function refresh(){
+  const count={};textures.forEach(p=>count[catOf(p)]=(count[catOf(p)]||0)+1);
+  const items=[['reco','Recommandé',''],['fav','Favoris',favs.size],
+    ...Object.entries(GROUPS).map(([g,c])=>[g,g,c.reduce((n,x)=>n+(count[x]||0),0)]).filter(x=>x[2]),['all','Tout voir',textures.size]];
+  $('nav').replaceChildren(...items.map(([id,label,n])=>{
+    const b=document.createElement('button'),sm=document.createElement('small');b.textContent=label;sm.textContent=n;b.append(sm);
+    b.setAttribute('aria-current',id===view);b.onclick=()=>{view=id;part='';limit=300;$('q').value='';refresh();scrollTo(0,0)};return b}));
+  render();
+}
+
+async function put(changes,record=true){
+  const before=[];
+  for(const [k,m] of changes){
+    before.push([k,mods.get(k)]);
+    if(m){mods.set(k,m);await tx('mods','readwrite',s=>s.put(m,k))}
+    else{mods.delete(k);await tx('mods','readwrite',s=>s.delete(k))}
+    update(k);
+  }
+  if(record){history.push(before);if(history.length>30)history.shift()}
+  $('back').disabled=!history.length;
+  tally();
+}
+async function goBack(){
+  const last=history.pop();if(!last)return;
+  await put(last,false);render();say('Dernier changement annulé.');
+}
+const png=c=>new Promise(ok=>c.toBlob(ok,'image/png'));
+const shown=async k=>{const m=mods.get(k);return m?toCanvas(m.blob,m.name):toCanvas(await original(k),textures.get(k))};
+function paint(el,c,filter='none'){
+  el.width=c?c.width:16;el.height=c?c.height:16;
+  if(c){const g=el.getContext('2d');g.filter=filter;g.drawImage(c,0,0)}
+}
+const isTGA=k=>/\.tga$/i.test(textures.get(k));
+async function raw(k){
+  const m=mods.get(k);
+  if(m&&!/\.tga$/i.test(m.name))return pixels(await toCanvas(m.blob,m.name));
+  return decodeTGA(await (m?m.blob:await original(k)).arrayBuffer());
+}
+const asTGA=(k,image)=>[k,{blob:encodeTGA(image),name:'reglage.tga'}];
+async function recolor(k,set,group,area){
+  const tga=isTGA(k),im=tga?await raw(k):pixels(await shown(k));
+  adjust(im.data,set,area);
+  if(tga){group?group.push(asTGA(k,im)):await put([asTGA(k,im)]);return}
+  const c=canvas(im.width,im.height);c.getContext('2d').putImageData(im,0,0);
+  await setMod(k,c,group);
+}
+async function saveDrawing(k){
+  if(!isTGA(k))return setMod(k,board);
+  const old=await raw(k),now=pixels(board);
+  for(let i=0;i<now.data.length;i+=4)if(!now.data[i+3]&&!old.data[i+3])now.data.set(old.data.subarray(i,i+3),i);
+  await put([asTGA(k,now)]);
+}
+const tint=()=>({h:$('hue').value*Math.PI/180,s:$('sat').value/100});
+function adjust(data,{h,s},mask){
+  const a=Math.cos(h),b=Math.sin(h);
+  const H=[.213+a*.787-b*.213,.715-a*.715-b*.715,.072-a*.072+b*.928,.213-a*.213+b*.143,.715+a*.285+b*.14,.072-a*.072-b*.283,.213-a*.213-b*.787,.715-a*.715+b*.715,.072+a*.928+b*.072];
+  const S=[.213+.787*s,.715-.715*s,.072-.072*s,.213-.213*s,.715+.285*s,.072-.072*s,.213-.213*s,.715-.715*s,.072+.928*s];
+  const apply=(M,v)=>[0,3,6].map(r=>Math.max(0,Math.min(255,M[r]*v[0]+M[r+1]*v[1]+M[r+2]*v[2])));
+  for(let i=0;i<data.length;i+=4){
+    if(mask&&!mask[i/4])continue;
+    data.set(apply(S,apply(H,[data[i],data[i+1],data[i+2]])),i);
+  }
+}
+let base=null,mask=null,picking='color',from=null;
+const chosen=()=>mask&&mask.some(x=>x)?mask:null;
+function preview(){
+  if(!base)return;
+  const im=new ImageData(new Uint8ClampedArray(base.data),base.width,base.height);
+  adjust(im.data,tint(),chosen());$('after').getContext('2d').putImageData(im,0,0);
+}
+function drawSel(){
+  const c=$('sel'),g=c.getContext('2d'),im=new ImageData(new Uint8ClampedArray(base.data),base.width,base.height),any=chosen();
+  if(any)for(let i=0;i<any.length;i++){
+    const o=i*4;
+    if(any[i]){im.data.set([(im.data[o]+255)/2,im.data[o+1]/2,(im.data[o+2]+255)/2],o);im.data[o+3]=Math.max(im.data[o+3],120)}
+    else im.data[o+3]*=.35;
+  }
+  g.putImageData(im,0,0);
+  $('selInfo').textContent=any?`${any.reduce((a,b)=>a+b,0)} pixels choisis : seuls eux changent de couleur.`:'Aucune zone : toute la texture change.';
+}
+function pick(e,first){
+  const c=$('sel'),r=c.getBoundingClientRect(),w=base.width,d=base.data;
+  const x=Math.max(0,Math.min(w-1,Math.floor((e.clientX-r.left)/r.width*w))),y=Math.max(0,Math.min(base.height-1,Math.floor((e.clientY-r.top)/r.height*base.height)));
+  const at=y*w+x;
+  if(picking==='color'){
+    if(!first||!d[at*4+3])return;
+    for(let i=0;i<mask.length;i++)if(d[i*4+3]&&Math.hypot(d[i*4]-d[at*4],d[i*4+1]-d[at*4+1],d[i*4+2]-d[at*4+2])<48)mask[i]=1;
+  }else if(picking==='rect'){
+    if(first){from={x,y,before:mask.slice()}}
+    mask.set(from.before);
+    for(let j=Math.min(y,from.y);j<=Math.max(y,from.y);j++)for(let i=Math.min(x,from.x);i<=Math.max(x,from.x);i++)mask[j*w+i]=1;
+  }else mask[at]=picking==='brush'?1:0;
+  drawSel();preview();
+}
+$('sel').onpointerdown=e=>{$('sel').setPointerCapture(e.pointerId);pick(e,true)};
+$('sel').onpointermove=e=>{if(e.buttons&1)pick(e)};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{picking=b.dataset.pick;
+  document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('selClear').onclick=()=>{mask.fill(0);drawSel();preview()};
+$('sZone').onclick=()=>{
+  if(!base)return;
+  const c=$('sel'),z=Math.max(1,Math.min(340/base.width,340/base.height));
+  $('zone').hidden=!$('zone').hidden;$('editor').hidden=true;
+  c.width=base.width;c.height=base.height;c.style.width=base.width*z+'px';drawSel();
+};
+async function openSheet(k){
+  if(current!==k)asked='';
+  current=k;const p=textures.get(k);
+  $('editor').hidden=true;$('hue').value=0;$('sat').value=100;const again=$('sheet').open&&mask?.id===k;
+  if(!again)$('zone').hidden=true;
+  $('sName').textContent=p.split('/').pop().replace(IMG,'').replace(/_/g,' ');$('sPath').textContent=p;
+  $('sAll').textContent=`Recolorer : ${catOf(p)}`;
+  $('sFav').textContent=favs.has(k)?'Retirer des favoris':'Ajouter aux favoris';
+  paint($('before'),await original(k).then(b=>toCanvas(b,p)).catch(()=>null));
+  const now=await shown(k).catch(()=>null);paint($('after'),now);
+  const next=now?pixels($('after')):null;
+  if(!next){mask=null}else if(!again||mask.length!==next.width*next.height){mask=new Uint8Array(next.width*next.height);mask.id=k}
+  base=next;
+  if(base&&!$('zone').hidden)drawSel();
+  if(!$('sheet').open)$('sheet').showModal();
+  showName(k).catch(()=>{});
+}
+$('hue').oninput=$('sat').oninput=preview;
+$('sImport').onclick=()=>{target=current;$('one').click()};
+$('sClose').onclick=()=>$('sheet').close();
+$('sReset').onclick=()=>put([[current]]).then(()=>openSheet(current)).catch(fail);
+$('sFav').onclick=async()=>{favs.has(current)?favs.delete(current):favs.add(current);await tx('kv','readwrite',s=>s.put([...favs],'favs'));refresh();openSheet(current)};
+$('sTint').onclick=()=>recolor(current,tint(),null,chosen()).then(()=>$('sheet').open&&openSheet(current)).catch(fail);
+$('sSave').onclick=async()=>{try{download(await png(await shown(current)),textures.get(current).split('/').pop().replace(IMG,'.png'))}catch(e){fail(e)}};
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+let tool='pen',last=null;
+const board=$('paint');
+$('sDraw').onclick=async()=>{try{
+  $('zone').hidden=true;
+  const src=await shown(current).catch(()=>canvas(16,16)),z=Math.max(1,Math.min(384/src.width,384/src.height));
+  board.width=src.width;board.height=src.height;board.style.width=src.width*z+'px';
+  board.getContext('2d').drawImage(src,0,0);$('editor').hidden=false;
+}catch(e){fail(e)}};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;
+  document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function stroke(e){
+  const r=board.getBoundingClientRect(),g=board.getContext('2d');
+  const x=Math.floor((e.clientX-r.left)/r.width*board.width),y=Math.floor((e.clientY-r.top)/r.height*board.height);
+  if(tool==='pick'){const d=g.getImageData(x,y,1,1).data;if(d[3])$('ink').value='#'+[0,1,2].map(i=>d[i].toString(16).padStart(2,'0')).join('');return}
+  const [a,b]=last||[x,y],n=Math.max(Math.abs(x-a),Math.abs(y-b),1);
+  g.fillStyle=$('ink').value;
+  for(let i=0;i<=n;i++)g[tool==='erase'?'clearRect':'fillRect'](Math.round(a+(x-a)*i/n),Math.round(b+(y-b)*i/n),1,1);
+  last=[x,y];
+}
+board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);last=null;stroke(e)};
+board.onpointermove=e=>{if(e.buttons&1)stroke(e)};
+$('eSave').onclick=async()=>{try{await saveDrawing(current);await openSheet(current);say('Dessin enregistré.')}catch(e){fail(e)}};
+$('size').oninput=e=>document.body.style.setProperty('--tile',e.target.value+'px');
+const hasFiles=e=>e.dataTransfer.types.includes('Files');
+addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();document.body.classList.toggle('drop',!e.target.closest('.tile'))});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+addEventListener('drop',async e=>{
+  document.body.classList.remove('drop');
+  if(!hasFiles(e)||e.target.closest('.tile'))return;
+  e.preventDefault();const files=[...e.dataTransfer.files];
+  try{
+    const one=files.length===1&&/\.(zip|mcpack)$/i.test(files[0].name)?await JSZip.loadAsync(files[0]):null;
+    if(one&&Object.keys(one.files).some(n=>/(^|\/)manifest\.json$/i.test(n))&&!zip)await setPack(files[0],'Pack chargé');
+    else await bulk(files);
+  }catch(x){fail(x)}
+});
+function step(d){
+  const ks=[...$('grid').querySelectorAll('.tile')].map(t=>t.dataset.k);
+  if(!ks.length)return;
+  openSheet(ks[(Math.max(0,ks.indexOf(current))+d+ks.length)%ks.length]).catch(fail);
+}
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+addEventListener('keydown',e=>{if($('sheet').open&&e.target.type!=='range'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))step(e.key==='ArrowLeft'?-1:1)});
+let asked='';
+$('sAll').onclick=async()=>{try{
+  if($('hue').value==='0'&&$('sat').value==='100'){$('sAll').textContent='Règle d’abord la teinte';return}
+  const cat=catOf(textures.get(current)),keys=[...textures].filter(x=>catOf(x[1])===cat).map(x=>x[0]),filter=tint();
+  if(asked!==cat){asked=cat;$('sAll').textContent=`Confirmer : ${keys.length} textures`;return}
+  asked='';const group=[];
+  for(const [i,k] of keys.entries()){
+    $('sAll').textContent=`${i+1} / ${keys.length}`;
+    await recolor(k,filter,group).catch(()=>{});
+  }
+  await put(group);await openSheet(current);say(`${group.length} textures recolorées. « Annuler » les remet d’un coup.`);
+}catch(e){fail(e)}};
+$('back').onclick=()=>goBack().catch(fail);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/text|search/.test(e.target.type)){e.preventDefault();goBack().catch(fail)}});
+addEventListener('paste',async e=>{const f=e.clipboardData.files[0];if(f&&$('sheet').open){await replace(current,f,'colle.png');openSheet(current)}});
+
+const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+async function setMod(k,c,group,preset){
+  const change=[k,{blob:await png(c),name:'reglage.png',preset}];
+  group?group.push(change):await put([change]);
+}
+const source=async k=>toCanvas(await original(k),textures.get(k));
+async function lowFire(){
+  const r=$('fireH').value/100,group=[];say('Préparation du low fire…');
+  for(const p of FIRE){
+    const k=keyOf(p),src=await source(k),w=src.width,c=canvas(w,src.height),g=c.getContext('2d');
+    g.imageSmoothingEnabled=false;
+    for(let y=0;y<src.height;y+=w)g.drawImage(src,0,y,w,w,0,y+w*(1-r),w,w*r);
+    await setMod(k,c,group,'hauteur');
+  }
+  await put(group);
+  say('Low fire appliqué.');
+}
+const SHAPES={croix:[[7,3,1,9],[3,7,9,1]],petite:[[7,5,1,5],[5,7,5,1]],point:[[7,7,2,2]],ouverte:[[7,3,1,3],[7,9,1,3],[3,7,3,1],[9,7,3,1]]};
+async function crosshair(name){
+  const k=keyOf(CROSS),c=await source(k),g=c.getContext('2d'),u=c.width/256;
+  g.clearRect(0,0,16*u,16*u);g.fillStyle='#fff';
+  SHAPES[name].forEach(r=>g.fillRect(...r.map(v=>v*u)));
+  await setMod(k,c,null,name);say('Viseur appliqué.');
+}
+const hex=id=>[1,3,5].map(i=>parseInt($(id).value.substr(i,2),16));
+function skyPixel(x,y,z,A,B,stars){
+  const len=Math.hypot(x,y,z),up=y/len,t=Math.pow(Math.max(0,up),.6);
+  if(stars&&up>.05){
+    const n=Math.sin(Math.floor(x/len*90)*127.1+Math.floor(up*90)*311.7+Math.floor(z/len*90)*74.7)*43758.5453;
+    if(n-Math.floor(n)>.994)return [255,255,240,255];
+  }
+  return [B[0]+(A[0]-B[0])*t,B[1]+(A[1]-B[1])*t,B[2]+(A[2]-B[2])*t,255];
+}
+async function sky(){
+  const group=[],A=hex('skyA'),B=hex('skyB'),stars=$('stars').checked,n=256;
+  for(let f=0;f<6;f++){
+    const c=canvas(n,n),im=new ImageData(n,n);
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const u=(i+.5)/n*2-1,v=(j+.5)/n*2-1;
+      const d=[[u,-v,1],[-1,-v,u],[-u,-v,-1],[1,-v,-u],[u,1,v],[u,-1,-v]][f];
+      im.data.set(skyPixel(...d,A,B,stars),(j*n+i)*4);
+    }
+    c.getContext('2d').putImageData(im,0,0);await setMod(keyOf(SKY[f]),c,group);
+  }
+  await put(group);say('Ciel appliqué.');
+}
+let pitch=.2,dragY=null;
+function drawSky(){
+  const c=$('skyView'),g=c.getContext('2d'),im=new ImageData(c.width,c.height),A=hex('skyA'),B=hex('skyB'),stars=$('stars').checked;
+  const cos=Math.cos(pitch),sin=Math.sin(pitch);
+  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){
+    const x=(i-c.width/2)/(c.width/2),v=(c.height/2-j)/(c.width/2),y=v*cos+sin,z=cos-v*sin;
+    im.data.set(y<0?[79,125,55,255]:skyPixel(x,y,z,A,B,stars),(j*c.width+i)*4);
+  }
+  g.putImageData(im,0,0);
+}
+[['Coucher','#1b2a6b','#f29a7a'],['Nuit','#05071a','#26345f',1],['Aube','#5b7fd1','#ffd9a0'],['Azur','#1f6fe0','#bfe4ff'],['Violet','#1d0b38','#c85bb8',1],['Sang','#140204','#b32a1e']].forEach(([name,a,b,st])=>{
+  const btn=document.createElement('button');btn.textContent=name;btn.style.borderBottom=`5px solid ${b}`;btn.style.background=`linear-gradient(${a},${b})`;btn.style.color='#fff';btn.style.textShadow='0 1px 3px #000';
+  btn.onclick=()=>{$('skyA').value=a;$('skyB').value=b;$('stars').checked=!!st;drawSky()};$('skies').append(btn);
+});
+$('skyA').oninput=$('skyB').oninput=$('stars').onchange=drawSky;
+$('skyView').onpointerdown=e=>{dragY=e.clientY;$('skyView').setPointerCapture(e.pointerId)};
+$('skyView').onpointermove=e=>{if(dragY===null||!e.buttons)return;pitch=Math.max(-.2,Math.min(1.5,pitch+(e.clientY-dragY)*.008));dragY=e.clientY;drawSky()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  const open=$(b.dataset.tab).hidden;
+  document.querySelectorAll('[data-tab]').forEach(x=>{const on=open&&x===b;$(x.dataset.tab).hidden=!on;x.setAttribute('aria-expanded',on)});
+  if(open&&b.dataset.tab==='cSky')drawSky();
+});
+async function undo(what){
+  await put({fire:FIRE,cross:[CROSS,'textures/ui/cross_hair.png'],sky:SKY}[what].map(p=>[keyOf(p)]));say('Original restauré.');
+}
+$('fireGo').onclick=()=>{const p=flames()[$('fireH').value];(p?usePreset(p):lowFire()).catch(fail)};
+$('skyGo').onclick=()=>sky().catch(fail);
+document.querySelectorAll('[data-cross]').forEach(b=>b.onclick=()=>crosshair(b.dataset.cross).catch(fail));
+document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>undo(b.dataset.undo).catch(fail));
+
+async function replace(k,blob,name,group){
+  if(!IMG.test(name))return say(`${name} : format non accepté (png, tga, jpg)`);
+  try{await toCanvas(blob,name)}catch(e){return say(`${name} : image illisible`)}
+  const change=[k,{blob,name}];
+  if(group)return group.push(change);
+  await put([change]);say(`${textures.get(k).split('/').pop()} remplacée`);
+}
+async function bulk(files){
+  if(!zip)return say('Importe d’abord le pack du serveur.');
+  let n=0;const skipped=[],group=[];
+  for(const f of files){
+    if(/\.(zip|mcpack)$/i.test(f.name)){
+      const z=await JSZip.loadAsync(f);
+      for(const e of Object.values(z.files)){
+        if(e.dir||!IMG.test(e.name))continue;
+        const full=keyOf(e.name),k=textures.has(full)?full:[...textures.keys()].find(x=>full.endsWith('/'+x));
+        if(!k)continue;
+        const a=await e.async('uint8array'),b=new Uint8Array(await (await original(k).catch(()=>new Blob())).arrayBuffer());
+        if(a.length===b.length&&a.every((v,i)=>v===b[i]))continue;
+        await replace(k,new Blob([a]),e.name.split('/').pop(),group);n++;
+      }
+    }else{
+      const base=keyOf(f.name),hits=[...textures.keys()].filter(k=>k.split('/').pop()===base);
+      if(hits.length===1){await replace(hits[0],f,f.name,group);n++}else if(IMG.test(f.name))queue.push(f);else skipped.push(f.name);
+    }
+  }
+  await put(group);render();
+  say(`${n} textures importées`+(skipped.length?`. Fichiers ignorés : ${skipped.join(', ')}`:''));
+  if(queue.length)nextPlace();
+}
+
+async function listContents(out){
+  const file=out.file('contents.json');
+  if(!file)return;
+  let data;
+  try{data=parseJSON(await file.async('string'))}catch(e){return}
+  if(!Array.isArray(data.content))return;
+  const known=new Set(data.content.map(x=>x.path)),real=Object.keys(out.files).filter(n=>!out.files[n].dir&&n!=='contents.json'&&n!=='manifest.json');
+  const added=real.filter(n=>!known.has(n));
+  if(!added.length)return;
+  data.content.push(...added.map(path=>({path})));
+  out.file('contents.json',JSON.stringify(data));
+}
+async function build(){
+  if(!zip)return say('Importe d’abord le pack du serveur.');
+  say('Création du pack…');
+  const out=new JSZip();
+  for(const [n,e] of Object.entries(zip.files)){
+    if(e.dir||!n.startsWith(root))continue;
+    const p=n.slice(root.length);
+    
+    out.file(p,await e.async('uint8array'));
+  }
+  const changes=[];
+  for(const [k,m] of mods){
+    const p=textures.get(k);if(!p)continue;
+    const tga=/\.tga$/i.test(p),same=p.split('.').pop().toLowerCase()===m.name.split('.').pop().toLowerCase();
+    let path=p,data=m.blob;
+    if(!same){
+      const c=await toCanvas(m.blob,m.name);
+      if(tga)data=encodeTGA(c);
+      else{data=await new Promise(ok=>c.toBlob(ok,'image/png'));path=p.replace(IMG,'.png');if(path!==p)out.remove(p)}
+    }
+    out.file(path,data);
+    changes.push({key:k,file:path,crc:installed?.files.get(p),preset:m.preset});
+  }
+  await writeNames(out);
+  const license=await fetch('LICENSE.txt',{cache:'no-cache'}).catch(()=>null);
+  if(license&&license.ok)out.file('LICENSE.txt',await license.text());
+  out.file('atelier.json',JSON.stringify({version:installed?.version,changes,names:renames}));
+  await listContents(out);
+  const name=$('packName').value.trim()||'Mon pack';
+  download(await out.generateAsync({type:'blob',compression:'DEFLATE'},m=>say(`Création du pack… ${Math.round(m.percent)} %`)),name.replace(/[\\/:*?"<>|]/g,'_')+'.mcpack');
+  say(`Pack complet téléchargé, avec ${mods.size} texture(s) modifiée(s).`);
+}
+
+const fail=e=>say('Erreur : '+e.message);
+const onFile=(id,fn)=>$(id).onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length)try{await fn(f)}catch(x){fail(x)}};
+onFile('packIn',async f=>{
+  const n=await inspect(f[0]),ref=remote||installed;
+  if(ref&&n.uuid!==ref.uuid)return popup('Pack refusé','Ce n’est pas le pack Paladium : son UUID est différent.');
+  if(installed&&newer(n.version,installed.version)<0)return popup('Pack refusé',`Ce pack (${n.version}) est plus ancien que le tien (${installed.version}).`);
+  await setPack(f[0],'Pack transmis');
+});
+onFile('texIn',bulk);
+onFile('mineIn',async f=>{
+  say('Lecture de ton pack…');
+  await check(false).catch(()=>{});
+  if(!zip)return say('Aucun pack du serveur chargé.');
+  if(remote&&newer(remote.version,installed.version)>0){await setPack(remote.blob,'Mise à jour faite');$('upd').close()}
+  const mine=await JSZip.loadAsync(f[0]),info=mine.file(/(^|\/)atelier\.json$/)[0];
+  if(info)return migrate(mine,info);
+  popup('Pack sans historique','Ce pack ne contient pas la liste de tes changements. Le site prendra toutes les textures différentes du pack actuel, y compris d’anciennes textures du serveur. Vérifie ensuite avec « Modifiées ».',async()=>{
+    await bulk(f);await importNames(mine);
+  },'Importer quand même');
+});
+async function migrate(mine,info){
+  const data=JSON.parse(await info.async('string')),dir=info.name.slice(0,-'atelier.json'.length),group=[],lost=[],both=[];
+  for(const c of data.changes||[]){
+    const file=mine.file(dir+c.file);
+    if(!file||!IMG.test(c.file))continue;
+    if(!textures.has(c.key)){lost.push(c.file);continue}
+    if(c.crc!==undefined&&installed.files.get(textures.get(c.key))!==c.crc)both.push(c.file);
+    group.push([c.key,{blob:await file.async('blob'),name:c.file.split('/').pop(),preset:c.preset}]);
+  }
+  await put(group);
+  Object.assign(renames,data.names||{});await tx('kv','readwrite',s=>s.put(renames,'names'));
+  render();
+  const part=(t,l)=>l.length?`\n\n${t}\n${l.join('\n')}`:'';
+  popup('Tes changements sont repris',`Ancienne version : ${data.version||'inconnue'}\nVersion actuelle : ${installed.version}\n${group.length} texture(s) reportée(s).`
+    +part('Le serveur a aussi changé ces textures, la tienne est gardée :',both)+part('Ces textures n’existent plus sur le serveur :',lost),build,'Télécharger mon pack à jour');
+}
+async function importNames(z){
+  let n=0;
+  for(const lang of ['en_US','fr_FR']){
+    const theirs=Object.values(z.files).find(e=>e.name.endsWith(`texts/${lang}.lang`));
+    if(!theirs)continue;
+    const read=t=>new Map(t.split(/\r?\n/).map(l=>l.match(/^([^#=]+)=([^\t#]*)/)).filter(Boolean).map(m=>[m[1],m[2]]));
+    const own=zip.file(root+`texts/${lang}.lang`),base=read(own?await own.async('string'):''),mine=read(await theirs.async('string'));
+    const extra=[...mine.keys()].filter(k=>!base.has(k)).length<200;
+    for(const [k,v] of mine)if(base.has(k)?base.get(k)!==v:extra){if(renames[k]!==v)n++;renames[k]=v}
+  }
+  await tx('kv','readwrite',s=>s.put(renames,'names'));
+  return n;
+}
+onFile('one',f=>replace(target,f[0],f[0].name));
+$('q').oninput=$('only').onchange=()=>{limit=300;render()};
+$('more').onclick=()=>{limit+=300;render()};
+$('dl').onclick=()=>build().catch(fail);
+$('packName').onchange=e=>tx('kv','readwrite',s=>s.put(e.target.value,'name')).catch(fail);
+let armed=0;
+$('clear').onclick=async()=>{
+  if(Date.now()-armed>4000){armed=Date.now();return say('Clique encore une fois pour retirer toutes tes textures.')}
+  await put([...mods.keys()].map(k=>[k]));render();say('Textures originales restaurées. Tu peux encore annuler.');
+};
+
+let installed=null,remote=null,presets=[],langs=new Map(),renames={};
+const strip=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const FR=[['table de craft','crafting_table'],['etabli','crafting_table'],['epee','sword'],['pioche','pickaxe'],['hache','_axe'],['pomme','apple'],['coffre','chest'],['four','furnace'],['pierre','stone'],['planche','planks'],['terre','dirt'],['herbe','grass'],['casque','helmet'],['plastron','chestplate'],['jambieres','leggings'],['bottes','boots'],['diamant','diamond'],['fer','iron']];
+function match(q,k,p){
+  let t=strip(q);FR.forEach(([a,b])=>t=t.replace(new RegExp(`\\b${a}s?\\b`,'g'),b));
+  const hay=strip(k+' '+catOf(p));return t.split(/\s+/).every(w=>hay.includes(w));
+}
+async function check(manual){
+  const r=await fetch('pack.mcpack',{cache:'no-cache'}).catch(()=>null);
+  if(!r||!r.ok){if(manual)popup('Vérification impossible','Aucun pack.mcpack trouvé sur le site.');return}
+  remote=await inspect(await r.blob());
+  if(!installed){await setPack(remote.blob,'Pack du serveur chargé');return}
+  const order=newer(remote.version,installed.version);
+  if(remote.hash!==installed.hash&&order>=0)popup('Faire la mise à jour',`Ta version : ${installed.version}\nVersion disponible : ${remote.version}\nTes textures sont conservées.`,()=>setPack(remote.blob,'Mise à jour faite'));
+  else if(manual)popup('Ton pack est à jour',`Version ${installed.version}`);
+}
+$('check').onclick=()=>check(true).catch(fail);
+
+const fireKeys=()=>FIRE.map(keyOf);
+const flames=()=>presets.filter(p=>p.type==='lowfire');
+function fireLabel(){const p=flames()[$('fireH').value];$('fireName').textContent=p?p.name:''}
+$('fireH').oninput=()=>{$('pRange').value=$('fireH').value;fireLabel()};
+async function loadPresets(){
+  const r=await fetch('presets.zip',{cache:'no-cache'}).catch(()=>null);
+  if(!r||!r.ok)return;
+  const z=await JSZip.loadAsync(await r.blob()),found=new Map();
+  for(const e of Object.values(z.files)){
+    const m=e.name.match(/(?:^|\/)(crosshair|lowfire)\/([^/]+?)(?:\/([^/]+))?$/i);
+    if(e.dir||!m||!IMG.test(e.name))continue;
+    const type=m[1].toLowerCase(),single=type==='crosshair',name=(single&&m[3]?m[3]:m[2]).replace(IMG,''),id=type+':'+name;
+    if(!found.has(id))found.set(id,{id,type,name,cat:single&&m[3]?m[2]:'',files:[]});
+    found.get(id).files.push({file:single?'':(m[3]||'').replace(IMG,''),blob:await e.async('blob'),path:e.name});
+  }
+  presets=[...found.values()].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+  let cat='';
+  for(const p of presets.filter(p=>p.type==='crosshair')){
+    if(p.cat!==cat){cat=p.cat;$('crosses').append(Object.assign(document.createElement('h4'),{textContent:cat}))}
+    const b=document.createElement('button'),i=document.createElement('img');
+    i.src=URL.createObjectURL(p.files[0].blob);i.alt=p.name;b.title=p.name;b.append(i);b.dataset.preset=p.id;
+    b.onclick=()=>usePreset(p).catch(fail);$('crosses').append(b);
+  }
+  const fl=flames();
+  for(const r of [$('fireH'),$('pRange')]){r.min=0;r.max=fl.length?fl.length-1:70;r.value=fl.length?Math.min(5,fl.length-1):35}
+  if(!fl.length){$('pRange').closest('label').hidden=true;$('pApply').hidden=true}
+  fireLabel();
+  if(presets.some(p=>p.type==='crosshair'))document.querySelectorAll('[data-cross]').forEach(b=>b.hidden=true);
+}
+async function usePreset(p){
+  const group=[];
+  if(p.type==='crosshair'){
+    const img=await toCanvas(p.files[0].blob,p.files[0].path),k=keyOf(CROSS);
+    let out=img;
+    if(img.width!==img.height||img.width<200){
+      out=await source(k);const g=out.getContext('2d'),u=out.width/256*16;
+      g.imageSmoothingEnabled=false;g.clearRect(0,0,u,u);g.drawImage(img,0,0,u,u);
+    }
+    await setMod(k,out,group,p.id);
+    group.push(['textures/ui/cross_hair',{blob:p.files[0].blob,name:'cross_hair.png',preset:p.id}]);
+  }else for(const k of fireKeys()){
+    const f=p.files.find(x=>x.file&&k.endsWith('/'+x.file.toLowerCase()))||(k.endsWith('flame_atlas')?null:p.files.find(x=>!x.file));
+    if(f)group.push([k,{blob:f.blob,name:f.path,preset:p.id}]);
+  }
+  await put(group);say(`${p.name} sélectionné.`);
+}
+function marks(){
+  const cross=mods.get(keyOf(CROSS))?.preset,fire=fireKeys().map(k=>mods.get(k)?.preset).find(Boolean);
+  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===cross||b.dataset.preset===fire));
+  document.querySelectorAll('[data-cross]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cross===cross));
+  $('fireGo').setAttribute('aria-pressed',!!fire);
+}
+
+const readLang=(t,keep)=>t.split(/\r?\n/).forEach(l=>{const m=l.match(/^([^#=]+)=([^\t#]*)/);if(m&&(!keep||keep.test(m[1])))langs.set(m[1],m[2])});
+async function loadLangs(){
+  langs=new Map();
+  const v=await fetch(VAN+'texts/fr_FR.lang').catch(()=>null);
+  if(v&&v.ok)readLang(await v.text(),/^(item|tile)\..+\.name$/);
+  const own=zip.file(root+'texts/fr_FR.lang')||zip.file(root+'texts/en_US.lang');
+  if(own)readLang(await own.async('string'));
+}
+async function nameKey(k){
+  if(!langs.size)await loadLangs();
+  const base=k.split('/').pop(),ids=new Set([base,base.split('_').reverse().join('_')]),atlas=zip.file(root+'textures/item_texture.json');
+  if(atlas)try{for(const [id,v] of Object.entries(parseJSON(await atlas.async('string')).texture_data||{}))if([].concat(v.textures).some(t=>String(t.path||t).toLowerCase()===k))ids.add(id)}catch(e){}
+  return [...langs.keys()].find(key=>{const m=key.match(/^(?:item|tile)\.(.+?)(?:\.name)?$/);return m&&(ids.has(m[1])||ids.has(m[1].split(':').pop()))});
+}
+async function showName(k){
+  $('nameRow').hidden=true;
+  if(/\/(models|entity|ui|gui|environment|particle)\//.test(k))return;
+  const key=await nameKey(k);
+  if(current!==k||!key)return;
+  $('nameRow').hidden=false;$('sRename').value=renames[key]??langs.get(key);
+  $('sRename').onchange=()=>setName(key,$('sRename'));
+}
+async function setName(key,input){
+  const v=langs.get(key),n=input.value.replace(/[\t\r\n#]/g,'');
+  if(n&&n!==v)renames[key]=n;else{delete renames[key];input.value=v}
+  await tx('kv','readwrite',s=>s.put(renames,'names'));
+}
+async function openNames(){
+  if(!zip)return say('Charge d’abord le pack.');
+  await loadLangs();
+  listNames();$('names').showModal();
+}
+function listNames(){
+  const q=strip($('nq').value);
+  const hits=[...langs].filter(([k,v])=>!q||strip(k+' '+v+' '+(renames[k]||'')).includes(q)).sort((a,b)=>!!renames[b[0]]-!!renames[a[0]]).slice(0,60);
+  $('nList').replaceChildren(...hits.map(([k,v])=>{
+    const l=document.createElement('label'),i=document.createElement('input');
+    i.value=renames[k]??v;l.append(k,i);
+    i.onchange=()=>setName(k,i);
+    return l}));
+}
+async function writeNames(out){
+  const list=Object.entries(renames);if(!list.length)return;
+  const paths=new Set(['texts/fr_FR.lang','texts/en_US.lang',...Object.keys(out.files).filter(n=>/^texts\/.+\.lang$/.test(n))]);
+  for(const p of paths){
+    const lines=out.file(p)?(await out.file(p).async('string')).split(/\r?\n/):[];
+    const kept=lines.filter(l=>!(l.split('=')[0] in renames));
+    out.file(p,[...kept,...list.map(([k,v])=>`${k}=${v}`)].join('\n'));
+  }
+  if(!out.file('texts/languages.json'))out.file('texts/languages.json','["en_US","fr_FR"]');
+}
+$('rename').onclick=()=>openNames().catch(fail);
+$('nq').oninput=listNames;
+$('nClose').onclick=()=>$('names').close();
+
+let timer=0,art={};
+const load=async k=>textures.has(k)?shown(k).catch(()=>null):null;
+async function fireArt(){
+  const p=flames()[$('pRange').value],f=p&&(p.files.find(x=>x.file==='fire_1')||p.files[0]);
+  art.fire=f?await toCanvas(f.blob,f.path):await load('textures/blocks/fire_1');
+}
+function paintView(){
+  const g=$('view').getContext('2d'),W=480,H=270,sk=g.createLinearGradient(0,0,0,H*.6);
+  sk.addColorStop(0,$('skyA').value);sk.addColorStop(1,$('skyB').value);
+  g.imageSmoothingEnabled=false;g.fillStyle=sk;g.fillRect(0,0,W,H);
+  g.fillStyle='#4f7d37';g.fillRect(0,H*.6,W,H*.4);g.fillStyle='#426a2e';
+  for(let y=H*.6,h=4;y<H;y+=h*2,h+=4)g.fillRect(0,y,W,h);
+  if(art.sword){g.save();g.translate(W*.86,H*.8);g.scale(-1,1);g.drawImage(art.sword,0,0,art.sword.width,art.sword.width,-70,-70,140,140);g.restore()}
+  const f=art.fire;
+  if($('burn').checked&&f){
+    const w=f.width,y=Math.floor(Date.now()/50)%Math.max(1,f.height/w)*w;
+    g.globalAlpha=.92;for(const x of [-30,W-250])g.drawImage(f,0,y,w,w,x,H-200,280,230);g.globalAlpha=1;
+  }
+  if(art.cross)g.drawImage(art.cross,W/2-16,H/2-16,32,32);
+}
+async function openView(){
+  if(!zip)return say('Charge d’abord le pack.');
+  $('pRange').value=$('fireH').value;
+  const m=mods.get('textures/ui/cross_hair');
+  art.cross=m?await toCanvas(m.blob,m.name):null;
+  if(!art.cross){const c=await load(keyOf(CROSS));if(c){art.cross=canvas(16,16);art.cross.getContext('2d').drawImage(c,0,0,c.width/16,c.width/16,0,0,16,16)}}
+  art.sword=await load('textures/items/diamond_sword');
+  await fireArt();paintView();$('prevDlg').showModal();timer=setInterval(paintView,50);
+}
+$('look').onclick=()=>openView().catch(fail);
+$('pRange').oninput=()=>{$('fireH').value=$('pRange').value;fireLabel();fireArt().catch(fail)};
+$('pApply').onclick=()=>{const p=flames()[$('pRange').value];if(p)usePreset(p).catch(fail)};
+$('pClose').onclick=()=>$('prevDlg').close();
+$('prevDlg').onclose=()=>clearInterval(timer);
+let queue=[];
+function nextPlace(){
+  if(!queue.length)return $('place').close();
+  const f=queue[0];$('pName').textContent=f.name;$('pq').value=f.name.replace(IMG,'').replace(/_/g,' ');
+  listPlaces();if(!$('place').open)$('place').showModal();
+}
+function listPlaces(){
+  const q=$('pq').value.trim();
+  const hits=q?[...textures].filter(([k,p])=>match(q,k,p)).slice(0,40):[];
+  $('pList').replaceChildren(...hits.map(([k,p])=>{
+    const b=document.createElement('button');b.textContent=p;
+    b.onclick=async()=>{const f=queue.shift();await replace(k,f,f.name);render();nextPlace()};return b}));
+}
+$('pq').oninput=listPlaces;
+$('pSkip').onclick=()=>{queue.shift();nextPlace()};
+$('place').oncancel=()=>queue=[];
+
+(async()=>{
+  try{
+    db=await openDB().catch(()=>null);
+    const all=await fetch('vanilla.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+    VANILLA.push(...all);
+    await loadPresets().catch(fail);
+    if(db){
+      const keys=await tx('mods','readonly',s=>s.getAllKeys()),vals=await tx('mods','readonly',s=>s.getAll());
+      keys.forEach((k,i)=>mods.set(k,vals[i]));
+      favs=new Set(await tx('kv','readonly',s=>s.get('favs'))||[]);
+      renames=await tx('kv','readonly',s=>s.get('names'))||{};
+      $('packName').value=await tx('kv','readonly',s=>s.get('name'))||'Mon pack';
+      const cached=await tx('kv','readonly',s=>s.get('pack'));
+      if(cached){installed=await inspect(cached);await readPack(cached);refresh();say(`Version ${installed.version}, ${mods.size} modifiées`)}
+    }
+    await check(false);
+    if(!zip)say('Aucun pack.mcpack trouvé. Utilise « Transmettre le pack Paladium ».');
+  }catch(e){fail(e)}
+})();
+</script>
+</body>
+</html>
