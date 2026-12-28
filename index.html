@@ -98,17 +98,40 @@ dialog{box-shadow:0 24px 60px #0007}dialog::backdrop{backdrop-filter:blur(3px)}
 @media(prefers-color-scheme:dark){:root{--acc:#b45cff;--on:#14001f;--bg:#0c0914;--surf:#151021;--line:#2c2342;--chk:#251c3a}}
 h1{flex-direction:column;gap:8px;text-align:center;margin:0 0 12px}h1::before{display:none}h1 img{width:150px;height:150px;border-radius:18px;box-shadow:0 0 24px #8a2be255}
 @media(max-width:720px){h1{display:flex;grid-column:1/-1;flex-direction:row;justify-content:flex-start;margin:0}h1 img{width:40px;height:40px;border-radius:10px}}
+select{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:8px}
+#doll{width:100%;image-rendering:pixelated;background:linear-gradient(#3b2a63,#171024);border-radius:12px;margin-top:10px}
+#hot{justify-content:center;gap:4px}#hot button{width:52px;height:52px;padding:5px;border-radius:6px}#hot canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#nav+*{margin-top:6px}.profile{display:flex;gap:4px;margin:6px 0}.profile select{flex:1;min-width:0}
+.change{display:grid;grid-template-columns:40px 16px 40px 1fr auto;align-items:center;gap:8px;color:var(--ink);font-size:13px}
+.change canvas{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;background:var(--chk);border-radius:6px}
+.change span{overflow-wrap:anywhere}.change small{display:block;color:#d9452f}#rGo{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+@media(max-width:720px){.profile{grid-column:1/-1;margin:0}}
+#anim{width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 10px;background:var(--chk);border-radius:8px}
+.tile.sel{outline:3px solid var(--acc);outline-offset:1px}.tile.sel::after{content:"✓";position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--on);font-weight:700;line-height:20px}
+#bulkBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 20px);padding:10px 14px;background:var(--surf);border:1px solid var(--acc);border-radius:16px;box-shadow:0 10px 30px #0006}
+#top_{position:fixed;right:16px;bottom:74px;z-index:3;width:42px;height:42px;border-radius:50%;box-shadow:var(--shadow)}
+#status[popover]{position:fixed;inset:auto 16px 16px auto;border:0}
+@media(max-width:720px){#status[popover]{inset:auto 10px 10px 10px}details{grid-column:1/-1;text-align:center}}
+body:has(#bulkBar:not([hidden])) #status[popover]{bottom:96px}
+#loader{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--bg)}
+#loader img{width:140px;height:140px;border-radius:18px}#loader progress{width:min(320px,80vw);height:10px;accent-color:var(--acc)}
+.panel{margin:14px 20px 0;padding:16px;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);grid-column:1/-1}
+.panel ol{margin:8px 0 12px;padding-left:20px;line-height:1.7}#grid .panel{margin:20px 0}
+@media(max-width:720px){.panel{margin:10px 10px 0}}
 </style>
 </head>
 <body>
+<div id="loader"><img src="logo.png" alt="CreatePack"><p id="lText" role="status">Chargement…</p><progress id="lBar" max="100" aria-label="Progression"></progress></div>
 <aside>
   <h1><img src="logo.png" alt="">CreatePack</h1>
   <nav id="nav" aria-label="Catégories"></nav>
+  <div class="profile"><select id="profile" aria-label="Profil"></select><button id="pAdd" title="Dupliquer ce profil">+</button><button id="pDel" title="Supprimer ce profil">×</button></div>
+  <button id="howto">Comment installer ?</button>
   <button id="check">Vérifier les mises à jour</button>
   <details><summary>Options avancées</summary>
     <button id="rename">Renommer les objets</button>
     <p>GitHub n’est pas à jour ?</p>
-    <label class="btn">Transmettre le pack Paladium<input id="packIn" type="file" accept=".zip,.mcpack" hidden></label>
+    <label class="btn">Transmettre le pack Paladium<input id="packIn" type="file" accept=".zip,.mcpack,application/zip,application/octet-stream" hidden></label>
   </details>
 </aside>
 <div>
@@ -116,17 +139,19 @@ h1{flex-direction:column;gap:8px;text-align:center;margin:0 0 12px}h1::before{di
   <input id="q" type="search" placeholder="Chercher une texture (épée, diamond…)">
   <label>Taille <input id="size" type="range" min="80" max="200" value="120"></label>
   <label><input id="only" type="checkbox"> Modifiées</label>
-  <label class="btn">Mettre à jour mon pack<input id="mineIn" type="file" accept=".zip,.mcpack" hidden></label>
+  <label class="btn">Mettre à jour mon pack<input id="mineIn" type="file" accept=".zip,.mcpack,application/zip,application/octet-stream" hidden></label>
   <label class="btn">Importer des images<input id="texIn" type="file" accept=".png,.tga,.jpg,.jpeg,.zip,.mcpack" multiple hidden></label>
+  <button id="multi" aria-pressed="false">Sélectionner</button>
   <button id="back" disabled>Annuler</button>
   <button id="clear">Tout réinitialiser</button>
   <input id="packName" type="text" value="Mon pack" aria-label="Nom du pack">
   <button id="dl">Télécharger mon pack</button>
 </header>
 <p id="status" role="status">Chargement…</p>
+<div class="panel" id="welcome" hidden><b>Crée ton pack en 3 étapes</b><ol><li>Choisis ton viseur, tes flammes et ton ciel.</li><li>Clique sur une texture pour la changer.</li><li>Télécharge ton pack et ouvre-le dans Minecraft.</li></ol><button id="wOk">Compris</button></div>
 <div id="subs"></div>
 <section id="studio">
-  <div class="tabs"><button data-tab="cCross" aria-expanded="false">Viseur</button><button data-tab="cFire" aria-expanded="false">Low fire</button><button data-tab="cSky" aria-expanded="false">Ciel</button></div>
+  <div class="tabs"><button data-tab="cCross" aria-expanded="false">Viseur</button><button data-tab="cFire" aria-expanded="false">Low fire</button><button data-tab="cSky" aria-expanded="false">Ciel</button><button id="wear">Essayage</button></div>
   <div class="card" id="cFire" hidden><h3>Low fire</h3><p>Choisis un modèle, ou règle la hauteur.</p><div class="choices" id="fires"></div>
     <input id="fireH" type="range" min="15" max="70" value="35" aria-label="Hauteur des flammes">
     <output id="fireName"></output><button id="fireGo">Appliquer</button><button id="look">Aperçu</button><button data-undo="fire">Feu d’origine</button></div>
@@ -142,15 +167,17 @@ h1{flex-direction:column;gap:8px;text-align:center;margin:0 0 12px}h1::before{di
 </div>
 <dialog id="sheet">
   <div class="nav2"><button id="prev" aria-label="Texture précédente">←</button><h2 id="sName"></h2><button id="next" aria-label="Texture suivante">→</button></div><p id="sPath"></p>
+  <canvas id="anim" hidden></canvas>
   <div class="pair"><div><canvas id="before"></canvas>Originale</div><div><canvas id="after"></canvas>La tienne</div></div>
-  <div class="row"><label>Teinte<input id="hue" type="range" min="0" max="360" value="0"></label><label>Intensité<input id="sat" type="range" min="0" max="250" value="100"></label></div>
+  <div class="row"><label>Teinte<input id="hue" type="range" min="0" max="360" value="0"></label><label>Luminosité<input id="lum" type="range" min="40" max="170" value="100"></label><label>Intensité<input id="sat" type="range" min="0" max="250" value="100"></label></div>
   <div class="row" id="nameRow"><label>Nom en jeu<input id="sRename" type="text" style="flex:1"></label></div>
+  <div class="row"><button data-op="fit">Adapter à la taille d’origine</button><button data-op="clear">Retirer le fond</button><button data-op="flip">Miroir</button><button data-op="turn">Pivoter</button></div>
   <div class="row"><button id="sImport">Choisir une image</button><button id="sDraw">Dessiner</button><button id="sZone">Choisir une zone</button><button id="sTint">Appliquer la couleur</button><button id="sAll"></button><button id="sFav"></button><button id="sSave">Télécharger en PNG</button><button id="sReset">Remettre l’originale</button><button id="sClose">Fermer</button></div>
   <div id="zone" hidden><canvas id="sel"></canvas>
     <div class="row"><button data-pick="color" aria-pressed="true">Même couleur</button><button data-pick="brush" aria-pressed="false">Pinceau</button><button data-pick="rect" aria-pressed="false">Rectangle</button><button data-pick="remove" aria-pressed="false">Retirer</button><button id="selClear">Vider la zone</button></div>
     <p id="selInfo"></p></div>
   <div id="editor" hidden><canvas id="paint"></canvas>
-    <div class="row"><button data-tool="pen" aria-pressed="true">Crayon</button><button data-tool="erase">Gomme</button><button data-tool="pick">Pipette</button><input id="ink" type="color" value="#ff3b3b" aria-label="Couleur"><button id="eSave">Enregistrer le dessin</button></div></div>
+    <div class="row"><button data-tool="pen" aria-pressed="true">Crayon</button><button data-tool="erase">Gomme</button><button data-tool="fill">Remplir</button><button data-tool="pick">Pipette</button><input id="ink" type="color" value="#ff3b3b" aria-label="Couleur"><button id="eMirror" aria-pressed="false">Miroir</button><button id="eUndo">Annuler le trait</button><button id="eSave">Enregistrer le dessin</button></div></div>
   <p>Astuce : colle une image avec Ctrl+V.</p>
 </dialog>
 <dialog id="upd"><h2 id="uTitle"></h2><pre id="uText"></pre><div class="row"><button id="uGo">Faire la mise à jour</button><button id="uNo">Fermer</button></div></dialog>
@@ -158,14 +185,20 @@ h1{flex-direction:column;gap:8px;text-align:center;margin:0 0 12px}h1::before{di
 <dialog id="place"><h2>Où va cette image ?</h2><p id="pName"></p><input id="pq" type="search" placeholder="table de craft, épée, coffre…"><div class="list" id="pList"></div><div class="row"><button id="pSkip">Ignorer cette image</button></div></dialog>
 <dialog id="prevDlg"><h2>Aperçu en jeu</h2><canvas id="view" width="480" height="270"></canvas>
 <div class="row"><label>Flammes<input id="pRange" type="range"></label><label><input id="burn" type="checkbox" checked> En feu</label><button id="pApply">Appliquer ces flammes</button><button id="pClose">Fermer</button></div><p>Simulation : le rendu dans Minecraft peut différer un peu.</p></dialog>
+<dialog id="wearDlg"><h2>Essayage</h2><div class="row"><label>Armure<select id="set" style="flex:1"></select></label><label>Haut<select id="top" style="flex:1;min-width:0"></select></label><label>Jambières<select id="bottom" style="flex:1;min-width:0"></select></label></div><canvas id="doll" width="360" height="300"></canvas>
+<div class="row" id="hot"></div><div class="row"><button id="wClose">Fermer</button></div><p>Face et dos, vue simplifiée. Touche une armure ou un objet ci-dessus pour le modifier.</p><div class="row" id="wParts"></div></dialog>
+<dialog id="recap"><h2>Avant de télécharger</h2><p id="rInfo"></p><div class="list" id="rList"></div><div class="row"><button id="rUpdate">Faire la mise à jour d’abord</button><button id="rGo">Télécharger</button><button id="rClose">Continuer à modifier</button></div></dialog>
+<div id="bulkBar" hidden><b id="bCount"></b><label>Teinte <input id="bHue" type="range" min="0" max="360" value="0"></label><button id="bTint">Recolorer</button><button id="bFav">Favoris</button><button id="bReset">Originales</button><button id="bAll">Tout cocher</button><button id="bDone">Terminer</button></div>
+<button id="top_" hidden aria-label="Remonter en haut">↑</button>
 <input id="one" type="file" accept=".png,.tga,.jpg,.jpeg" hidden>
 
 <script>
 const $=id=>document.getElementById(id);
+if(!window.JSZip){$('lText').textContent='Une partie du site n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.';$('lBar').hidden=true}
 const IMG=/\.(png|tga|jpe?g)$/i;
 let zip=null, root='', textures=new Map(), mods=new Map(), limit=300, target=null, db=null;
 let quiet=0;
-const say=t=>{const el=$('status');el.textContent=t;el.classList.add('on');clearTimeout(quiet);quiet=setTimeout(()=>el.classList.remove('on'),6000)};
+const say=t=>{const el=$('status');el.textContent=t;el.classList.add('on');try{el.popover='manual';el.hidePopover();el.showPopover()}catch(x){}clearTimeout(quiet);quiet=setTimeout(()=>el.classList.remove('on'),6000)};
 const keyOf=p=>p.replace(IMG,'').toLowerCase();
 
 const VAN='https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/';
@@ -204,9 +237,10 @@ let view='reco',part='',favs=new Set(),history=[],current=null;
 function openDB(){return new Promise((ok,ko)=>{const r=indexedDB.open('atelier-packs',1);
   r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('mods')};
   r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+const channel=window.BroadcastChannel?new BroadcastChannel('createpack'):null;
 function tx(store,mode,fn){if(!db)return Promise.resolve();return new Promise((ok,ko)=>{
   const t=db.transaction(store,mode),r=fn(t.objectStore(store));
-  t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ko(t.error)})}
+  t.oncomplete=()=>{if(store==='mods'&&mode==='readwrite')channel?.postMessage(1);ok(r&&r.result)};t.onerror=t.onabort=()=>ko(t.error)})}
 
 async function readPack(blob){
   const z=await JSZip.loadAsync(blob);
@@ -221,15 +255,19 @@ async function readPack(blob){
   if(!found.size)throw new Error('aucune texture trouvée dans ce pack');
   for(const p of VANILLA)if(!found.has(keyOf(p)))found.set(keyOf(p),p);
   for(const k of [...found.keys()]){const base=k.replace(/_(mers|mer|normal|heightmap)$/,'');if(base!==k&&found.has(base))found.delete(k)}
-  zip=z;root=r;textures=found;
+  zip=z;root=r;textures=found;langs=new Map();
 }
 
-const parseJSON=t=>JSON.parse(t.replace(/^\uFEFF/,'').replace(/("(?:\\.|[^"\\])*")|\/\/.*|\/\*[\s\S]*?\*\//g,(a,s)=>s||''));
+const parseJSON=t=>JSON.parse(t.replace(/^\uFEFF/,'').replace(/("(?:\\.|[^"\\])*")|\/\/.*|\/\*[\s\S]*?\*\//g,(a,s)=>s||'').replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g,(a,s)=>s||''));
 async function inspect(blob){
   const z=await JSZip.loadAsync(blob);
   const man=Object.keys(z.files).filter(n=>/(^|\/)manifest\.json$/i.test(n)).sort((a,b)=>a.length-b.length)[0];
   if(!man)throw new Error('manifest.json introuvable');
-  const h=parseJSON(await z.file(man).async('string')).header||{},r=man.slice(0,man.lastIndexOf('/')+1),files=new Map();
+  const text=await z.file(man).async('string');
+  let h;
+  try{h=parseJSON(text).header||{}}
+  catch(e){h={uuid:text.match(/"uuid"\s*:\s*"([^"]+)"/)?.[1],version:text.match(/"version"\s*:\s*\[([\d\s,]+)\]/)?.[1].split(',').map(Number)}}
+  const r=man.slice(0,man.lastIndexOf('/')+1),files=new Map();
   for(const [n,e] of Object.entries(z.files))if(!e.dir&&n.startsWith(r))files.set(n.slice(r.length),e._data.crc32);
   const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].join();
   return {blob,zip:z,root:r,files,hash,uuid:String(h.uuid||'').toLowerCase(),version:[].concat(h.version||0).join('.')};
@@ -298,6 +336,8 @@ function encodeTGA(c){
 }
 
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);draw(e.target)}}),{rootMargin:'300px'});
+const problem=(o,c)=>!o?'':o.width*c.height!==c.width*o.height?`Format différent : attendu ${o.width}×${o.height}`
+  :c.width>Math.max(512,o.width*8)?`Image très grande : ${c.width}×${c.height}`:'';
 async function draw(tile){
   const k=tile.dataset.k,p=textures.get(k),m=mods.get(k),slot=tile.querySelector('.slot');
   try{
@@ -305,7 +345,8 @@ async function draw(tile){
     slot.replaceChildren(c);slot.title=`${p} (${c.width}×${c.height})`;
     if(m){
       const o=await original(k).then(b=>toCanvas(b,p)).catch(()=>null);
-      if(o&&o.width*c.height!==c.width*o.height){tile.classList.add('warn');tile.querySelector('small').textContent=`Format différent : attendu ${o.width}×${o.height}`}
+      const note=problem(o,c);
+      if(note){tile.classList.add('warn');tile.querySelector('small').textContent=note}
     }
   }catch(e){slot.textContent=zip.file(root+p)?'illisible':'Choisir une image'}
 }
@@ -313,7 +354,8 @@ function makeTile(k){
   const p=textures.get(k),t=document.createElement('div');
   t.className='tile'+(mods.has(k)?' mod':'');t.dataset.k=k;
   const b=document.createElement('button');b.className='slot';b.title=p;
-  b.onclick=()=>openSheet(k).catch(fail);
+  b.onclick=()=>selecting?mark(k,t):openSheet(k).catch(fail);
+  t.classList.toggle('sel',selected.has(k));
   const n=document.createElement('div');n.className='name';n.textContent=p.split('/').pop().replace(IMG,'').replace(/_/g,' ');
   const o=document.createElement('small');o.textContent=(favs.has(k)?'★ ':'')+(zip.file(root+p)?'Serveur':'Minecraft');n.append(o);
   t.append(b,n);
@@ -366,13 +408,11 @@ function refresh(){
 }
 
 async function put(changes,record=true){
-  const before=[];
-  for(const [k,m] of changes){
-    before.push([k,mods.get(k)]);
-    if(m){mods.set(k,m);await tx('mods','readwrite',s=>s.put(m,k))}
-    else{mods.delete(k);await tx('mods','readwrite',s=>s.delete(k))}
-    update(k);
-  }
+  const before=changes.map(([k])=>[k,mods.get(k)]);
+  await tx('mods','readwrite',s=>{for(const [k,m] of changes)m?s.put(m,k):s.delete(k)});
+  for(const [k,m] of changes)m?mods.set(k,m):mods.delete(k);
+  const tiles=new Map([...$('grid').querySelectorAll('.tile')].map(t=>[t.dataset.k,t]));
+  for(const [k] of changes)tiles.get(k)?.replaceWith(makeTile(k));
   if(record){history.push(before);if(history.length>30)history.shift()}
   $('back').disabled=!history.length;
   tally();
@@ -389,9 +429,8 @@ function paint(el,c,filter='none'){
 }
 const isTGA=k=>/\.tga$/i.test(textures.get(k));
 async function raw(k){
-  const m=mods.get(k);
-  if(m&&!/\.tga$/i.test(m.name))return pixels(await toCanvas(m.blob,m.name));
-  return decodeTGA(await (m?m.blob:await original(k)).arrayBuffer());
+  const m=mods.get(k),name=m?m.name:textures.get(k),blob=m?m.blob:await original(k);
+  return /\.tga$/i.test(name)?decodeTGA(await blob.arrayBuffer()):pixels(await toCanvas(blob,name));
 }
 const asTGA=(k,image)=>[k,{blob:encodeTGA(image),name:'reglage.tga'}];
 async function recolor(k,set,group,area){
@@ -407,15 +446,15 @@ async function saveDrawing(k){
   for(let i=0;i<now.data.length;i+=4)if(!now.data[i+3]&&!old.data[i+3])now.data.set(old.data.subarray(i,i+3),i);
   await put([asTGA(k,now)]);
 }
-const tint=()=>({h:$('hue').value*Math.PI/180,s:$('sat').value/100});
-function adjust(data,{h,s},mask){
+const tint=()=>({h:$('hue').value*Math.PI/180,s:$('sat').value/100,l:$('lum').value/100});
+function adjust(data,{h,s,l=1},mask){
   const a=Math.cos(h),b=Math.sin(h);
   const H=[.213+a*.787-b*.213,.715-a*.715-b*.715,.072-a*.072+b*.928,.213-a*.213+b*.143,.715+a*.285+b*.14,.072-a*.072-b*.283,.213-a*.213-b*.787,.715-a*.715+b*.715,.072+a*.928+b*.072];
   const S=[.213+.787*s,.715-.715*s,.072-.072*s,.213-.213*s,.715+.285*s,.072-.072*s,.213-.213*s,.715-.715*s,.072+.928*s];
   const apply=(M,v)=>[0,3,6].map(r=>Math.max(0,Math.min(255,M[r]*v[0]+M[r+1]*v[1]+M[r+2]*v[2])));
   for(let i=0;i<data.length;i+=4){
     if(mask&&!mask[i/4])continue;
-    data.set(apply(S,apply(H,[data[i],data[i+1],data[i+2]])),i);
+    data.set(apply(S,apply(H,[data[i],data[i+1],data[i+2]])).map(v=>v*l),i);
   }
 }
 let base=null,mask=null,picking='color',from=null;
@@ -463,7 +502,7 @@ $('sZone').onclick=()=>{
 async function openSheet(k){
   if(current!==k)asked='';
   current=k;const p=textures.get(k);
-  $('editor').hidden=true;$('hue').value=0;$('sat').value=100;const again=$('sheet').open&&mask?.id===k;
+  $('editor').hidden=true;$('hue').value=0;$('sat').value=100;$('lum').value=100;const again=$('sheet').open&&mask?.id===k;
   if(!again)$('zone').hidden=true;
   $('sName').textContent=p.split('/').pop().replace(IMG,'').replace(/_/g,' ');$('sPath').textContent=p;
   $('sAll').textContent=`Recolorer : ${catOf(p)}`;
@@ -472,12 +511,12 @@ async function openSheet(k){
   const now=await shown(k).catch(()=>null);paint($('after'),now);
   const next=now?pixels($('after')):null;
   if(!next){mask=null}else if(!again||mask.length!==next.width*next.height){mask=new Uint8Array(next.width*next.height);mask.id=k}
-  base=next;
+  base=next;animate();
   if(base&&!$('zone').hidden)drawSel();
   if(!$('sheet').open)$('sheet').showModal();
   showName(k).catch(()=>{});
 }
-$('hue').oninput=$('sat').oninput=preview;
+$('hue').oninput=$('sat').oninput=$('lum').oninput=preview;
 $('sImport').onclick=()=>{target=current;$('one').click()};
 $('sClose').onclick=()=>$('sheet').close();
 $('sReset').onclick=()=>put([[current]]).then(()=>openSheet(current)).catch(fail);
@@ -494,20 +533,39 @@ $('sDraw').onclick=async()=>{try{
   $('zone').hidden=true;
   const src=await shown(current).catch(()=>canvas(16,16)),z=Math.max(1,Math.min(384/src.width,384/src.height));
   board.width=src.width;board.height=src.height;board.style.width=src.width*z+'px';
-  board.getContext('2d').drawImage(src,0,0);$('editor').hidden=false;
+  board.getContext('2d').drawImage(src,0,0);$('editor').hidden=false;steps=[];
 }catch(e){fail(e)}};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+let mirror=false,steps=[];
+function flood(g,x,y){
+  const w=board.width,h=board.height,im=g.getImageData(0,0,w,h),d=new Uint32Array(im.data.buffer),target=d[y*w+x];
+  const n=parseInt($('ink').value.slice(1),16),color=(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0;
+  if(target===color)return;
+  const todo=[[x,y]];
+  while(todo.length){
+    const [a,b]=todo.pop();
+    if(a<0||b<0||a>=w||b>=h||d[b*w+a]!==target)continue;
+    d[b*w+a]=color;todo.push([a+1,b],[a-1,b],[a,b+1],[a,b-1]);
+  }
+  g.putImageData(im,0,0);
+}
+$('eMirror').onclick=()=>{mirror=!mirror;$('eMirror').setAttribute('aria-pressed',mirror)};
+$('eUndo').onclick=()=>{const im=steps.pop();if(im)board.getContext('2d').putImageData(im,0,0)};
 function stroke(e){
   const r=board.getBoundingClientRect(),g=board.getContext('2d');
   const x=Math.floor((e.clientX-r.left)/r.width*board.width),y=Math.floor((e.clientY-r.top)/r.height*board.height);
   if(tool==='pick'){const d=g.getImageData(x,y,1,1).data;if(d[3])$('ink').value='#'+[0,1,2].map(i=>d[i].toString(16).padStart(2,'0')).join('');return}
+  if(x<0||y<0||x>=board.width||y>=board.height)return;
+  if(tool==='fill'){if(!last){flood(g,x,y);if(mirror)flood(g,board.width-1-x,y);last=[x,y]}return}
   const [a,b]=last||[x,y],n=Math.max(Math.abs(x-a),Math.abs(y-b),1);
   g.fillStyle=$('ink').value;
-  for(let i=0;i<=n;i++)g[tool==='erase'?'clearRect':'fillRect'](Math.round(a+(x-a)*i/n),Math.round(b+(y-b)*i/n),1,1);
+  for(let i=0;i<=n;i++){const px=Math.round(a+(x-a)*i/n),py=Math.round(b+(y-b)*i/n),op=tool==='erase'?'clearRect':'fillRect';
+    g[op](px,py,1,1);if(mirror)g[op](board.width-1-px,py,1,1);}
   last=[x,y];
 }
-board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);last=null;stroke(e)};
+board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);last=null;
+  if(tool!=='pick'){steps.push(pixels(board));if(steps.length>30)steps.shift()}stroke(e)};
 board.onpointermove=e=>{if(e.buttons&1)stroke(e)};
 $('eSave').onclick=async()=>{try{await saveDrawing(current);await openSheet(current);say('Dessin enregistré.')}catch(e){fail(e)}};
 $('size').oninput=e=>document.body.style.setProperty('--tile',e.target.value+'px');
@@ -519,6 +577,7 @@ addEventListener('drop',async e=>{
   if(!hasFiles(e)||e.target.closest('.tile'))return;
   e.preventDefault();const files=[...e.dataTransfer.files];
   try{
+    if($('sheet').open&&files.length===1&&IMG.test(files[0].name)){await replace(current,files[0],files[0].name);return await openSheet(current)}
     const one=files.length===1&&/\.(zip|mcpack)$/i.test(files[0].name)?await JSZip.loadAsync(files[0]):null;
     if(one&&Object.keys(one.files).some(n=>/(^|\/)manifest\.json$/i.test(n))&&!zip)await setPack(files[0],'Pack chargé');
     else await bulk(files);
@@ -534,7 +593,7 @@ $('next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('sheet').open&&e.target.type!=='range'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))step(e.key==='ArrowLeft'?-1:1)});
 let asked='';
 $('sAll').onclick=async()=>{try{
-  if($('hue').value==='0'&&$('sat').value==='100'){$('sAll').textContent='Règle d’abord la teinte';return}
+  if($('hue').value==='0'&&$('sat').value==='100'&&$('lum').value==='100'){$('sAll').textContent='Règle d’abord la teinte';return}
   const cat=catOf(textures.get(current)),keys=[...textures].filter(x=>catOf(x[1])===cat).map(x=>x[0]),filter=tint();
   if(asked!==cat){asked=cat;$('sAll').textContent=`Confirmer : ${keys.length} textures`;return}
   asked='';const group=[];
@@ -641,12 +700,12 @@ async function bulk(files){
         if(e.dir||!IMG.test(e.name))continue;
         const full=keyOf(e.name),k=textures.has(full)?full:[...textures.keys()].find(x=>full.endsWith('/'+x));
         if(!k)continue;
-        const a=await e.async('uint8array'),b=new Uint8Array(await (await original(k).catch(()=>new Blob())).arrayBuffer());
-        if(a.length===b.length&&a.every((v,i)=>v===b[i]))continue;
+        if(zip.file(root+textures.get(k))?._data.crc32===e._data.crc32)continue;
+        const a=await e.async('uint8array');
         await replace(k,new Blob([a]),e.name.split('/').pop(),group);n++;
       }
     }else{
-      const base=keyOf(f.name),hits=[...textures.keys()].filter(k=>k.split('/').pop()===base);
+      const stem=keyOf(f.name),all=[...textures.keys()].filter(k=>k.split('/').pop()===stem),onServer=all.filter(k=>zip.file(root+textures.get(k))),hits=onServer.length===1?onServer:all;
       if(hits.length===1){await replace(hits[0],f,f.name,group);n++}else if(IMG.test(f.name))queue.push(f);else skipped.push(f.name);
     }
   }
@@ -655,32 +714,32 @@ async function bulk(files){
   if(queue.length)nextPlace();
 }
 
+const entries=out=>Object.keys(out.files).filter(n=>n.startsWith(out.root)&&!out.files[n].dir).map(n=>n.slice(out.root.length));
 async function listContents(out){
   const file=out.file('contents.json');
   if(!file)return;
   let data;
   try{data=parseJSON(await file.async('string'))}catch(e){return}
   if(!Array.isArray(data.content))return;
-  const known=new Set(data.content.map(x=>x.path)),real=Object.keys(out.files).filter(n=>!out.files[n].dir&&n!=='contents.json'&&n!=='manifest.json');
+  const known=new Set(data.content.map(x=>x.path)),real=entries(out).filter(n=>n!=='contents.json'&&n!=='manifest.json');
   const added=real.filter(n=>!known.has(n));
   if(!added.length)return;
   data.content.push(...added.map(path=>({path})));
   out.file('contents.json',JSON.stringify(data));
 }
+async function realType(m){
+  if(/\.tga$/i.test(m.name))return 'tga';
+  const h=new Uint8Array(await m.blob.slice(0,2).arrayBuffer());
+  return h[0]===137&&h[1]===80?'png':h[0]===255&&h[1]===216?'jpg':'';
+}
 async function build(){
   if(!zip)return say('Importe d’abord le pack du serveur.');
   say('Création du pack…');
-  const out=new JSZip();
-  for(const [n,e] of Object.entries(zip.files)){
-    if(e.dir||!n.startsWith(root))continue;
-    const p=n.slice(root.length);
-    
-    out.file(p,await e.async('uint8array'));
-  }
+  const source_=await JSZip.loadAsync(installed.blob),out=root?source_.folder(root.slice(0,-1)):source_;
   const changes=[];
   for(const [k,m] of mods){
     const p=textures.get(k);if(!p)continue;
-    const tga=/\.tga$/i.test(p),same=p.split('.').pop().toLowerCase()===m.name.split('.').pop().toLowerCase();
+    const tga=/\.tga$/i.test(p),same=(await realType(m))===p.split('.').pop().toLowerCase().replace('jpeg','jpg');
     let path=p,data=m.blob;
     if(!same){
       const c=await toCanvas(m.blob,m.name);
@@ -696,8 +755,12 @@ async function build(){
   out.file('atelier.json',JSON.stringify({version:installed?.version,changes,names:renames}));
   await listContents(out);
   const name=$('packName').value.trim()||'Mon pack';
-  download(await out.generateAsync({type:'blob',compression:'DEFLATE'},m=>say(`Création du pack… ${Math.round(m.percent)} %`)),name.replace(/[\\/:*?"<>|]/g,'_')+'.mcpack');
+  for(const e of Object.values(out.files))if(e._data?.compression?.magic==='\x00\x00')e.options.compression='STORE';
+  let step=-1;
+  const progress=m=>{const v=Math.floor(m.percent/10)*10;if(v!==step){step=v;say(`Création du pack… ${v} %`)}};
+  download(await out.generateAsync({type:'blob',compression:'DEFLATE'},progress),name.replace(/[\\/:*?"<>|]/g,'_')+'.mcpack');
   say(`Pack complet téléchargé, avec ${mods.size} texture(s) modifiée(s).`);
+  await guide();
 }
 
 const fail=e=>say('Erreur : '+e.message);
@@ -749,11 +812,17 @@ async function importNames(z){
   await tx('kv','readwrite',s=>s.put(renames,'names'));
   return n;
 }
-onFile('one',f=>replace(target,f[0],f[0].name));
+onFile('one',async f=>{await replace(target,f[0],f[0].name);if($('sheet').open&&current===target)await openSheet(target)});
 $('q').oninput=$('only').onchange=()=>{limit=300;render()};
 $('more').onclick=()=>{limit+=300;render()};
-$('dl').onclick=()=>build().catch(fail);
-$('packName').onchange=e=>tx('kv','readwrite',s=>s.put(e.target.value,'name')).catch(fail);
+let busy=false;
+async function once(task){
+  if(busy)return;
+  busy=true;$('dl').disabled=$('rGo').disabled=true;
+  try{await task()}catch(e){fail(e)}finally{busy=false;$('dl').disabled=$('rGo').disabled=false}
+}
+$('dl').onclick=()=>once(openRecap);
+$('packName').onchange=e=>tx('kv','readwrite',s=>s.put(e.target.value,'name')).then(listProfiles).catch(fail);
 let armed=0;
 $('clear').onclick=async()=>{
   if(Date.now()-armed>4000){armed=Date.now();return say('Clique encore une fois pour retirer toutes tes textures.')}
@@ -762,21 +831,51 @@ $('clear').onclick=async()=>{
 
 let installed=null,remote=null,presets=[],langs=new Map(),renames={};
 const strip=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const FR=[['table de craft','crafting_table'],['etabli','crafting_table'],['epee','sword'],['pioche','pickaxe'],['hache','_axe'],['pomme','apple'],['coffre','chest'],['four','furnace'],['pierre','stone'],['planche','planks'],['terre','dirt'],['herbe','grass'],['casque','helmet'],['plastron','chestplate'],['jambieres','leggings'],['bottes','boots'],['diamant','diamond'],['fer','iron']];
+const STOP=['en','de','d','du','des','la','le','les','l','un','une'];
+const WORDS={epee:'sword',pioche:'pickaxe',hache:'_axe',pelle:'shovel',marteau:'hammer',arc:'bow',fleche:'arrow',perle:'pearl',casque:'helmet',plastron:'chestplate',jambiere:'leggings',botte:'boots',bouclier:'shield',
+pomme:'apple',pain:'bread',baton:'stick',lingot:'ingot',minerai:'ore',livre:'book',seau:'bucket',or:'gold',fer:'iron',diamant:'diamond',bois:'wood',pierre:'stone',cuir:'leather',coffre:'chest',four:'furnace',planche:'planks',
+terre:'dirt',herbe:'grass',sable:'sand',verre:'glass',laine:'wool',lit:'bed',porte:'door',eau:'water',lave:'lava',feu:'fire',viseur:'cross_hair',coeur:'heart'};
 function match(q,k,p){
-  let t=strip(q);FR.forEach(([a,b])=>t=t.replace(new RegExp(`\\b${a}s?\\b`,'g'),b));
-  const hay=strip(k+' '+catOf(p));return t.split(/\s+/).every(w=>hay.includes(w));
+  const hay=strip(k+' '+catOf(p)),parts=hay.split(/[^a-z0-9]+/);
+  return strip(q).replace(/œ/g,'oe').replace(/table de (craft|travail)|etabli/g,'crafting_table').split(/[^a-z0-9_]+/).filter(w=>w&&!STOP.includes(w)).every(w=>{
+    const en=WORDS[w]||WORDS[w.replace(/s$/,'')];
+    return en?hay.includes(en)||parts.includes(w)||(w.length>3&&hay.includes(w)):hay.includes(w);
+  });
+}
+const hideLoader=()=>$('loader').hidden=true;
+async function readBody(r){
+  const total=+r.headers.get('content-length');
+  if(!r.body||$('loader').hidden)return r.blob();
+  const reader=r.body.getReader(),parts=[];let got=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    parts.push(value);got+=value.length;
+    const mb=(got/1e6).toFixed(1);
+    $('lText').textContent=`Téléchargement du pack du serveur… ${mb} Mo`;
+    if(total)$('lBar').value=Math.min(99,got/total*100);
+  }
+  $('lText').textContent='Préparation des textures…';$('lBar').removeAttribute('value');
+  return new Blob(parts);
+}
+let why='';
+function emptyState(){
+  const box=document.createElement('div'),t=document.createElement('p'),a=document.createElement('button'),b=document.createElement('button');
+  box.className='panel';t.textContent=`Le pack du serveur n’a pas pu être chargé. ${why||'Vérifie ta connexion, puis réessaie.'}`;
+  a.textContent='Réessayer';a.onclick=()=>location.reload();
+  b.textContent='Choisir le pack sur mon appareil';b.onclick=()=>$('packIn').click();
+  box.append(t,a,' ',b);$('grid').replaceChildren(box);
 }
 async function check(manual){
   const r=await fetch('pack.mcpack',{cache:'no-cache'}).catch(()=>null);
-  if(!r||!r.ok){if(manual)popup('Vérification impossible','Aucun pack.mcpack trouvé sur le site.');return}
-  remote=await inspect(await r.blob());
+  if(!r||!r.ok){why=r?`Le fichier pack.mcpack est introuvable sur le site (erreur ${r.status}).`:'La connexion a échoué.';if(manual)popup('Vérification impossible','Aucun pack.mcpack trouvé sur le site.');return}
+  remote=await inspect(await readBody(r));
   if(!installed){await setPack(remote.blob,'Pack du serveur chargé');return}
   const order=newer(remote.version,installed.version);
   if(remote.hash!==installed.hash&&order>=0)popup('Faire la mise à jour',`Ta version : ${installed.version}\nVersion disponible : ${remote.version}\nTes textures sont conservées.`,()=>setPack(remote.blob,'Mise à jour faite'));
   else if(manual)popup('Ton pack est à jour',`Version ${installed.version}`);
 }
-$('check').onclick=()=>check(true).catch(fail);
+$('check').onclick=()=>{say('Vérification…');check(true).catch(fail)};
 
 const fireKeys=()=>FIRE.map(keyOf);
 const flames=()=>presets.filter(p=>p.type==='lowfire');
@@ -811,12 +910,14 @@ async function usePreset(p){
   const group=[];
   if(p.type==='crosshair'){
     const img=await toCanvas(p.files[0].blob,p.files[0].path),k=keyOf(CROSS);
-    let out=img;
-    if(img.width!==img.height||img.width<200){
-      out=await source(k);const g=out.getContext('2d'),u=out.width/256*16;
-      g.imageSmoothingEnabled=false;g.clearRect(0,0,u,u);g.drawImage(img,0,0,u,u);
-    }
-    await setMod(k,out,group,p.id);
+    try{
+      let out=img;
+      if(img.width!==img.height||img.width<200){
+        out=await source(k);const g=out.getContext('2d'),u=out.width/256*16;
+        g.imageSmoothingEnabled=false;g.clearRect(0,0,u,u);g.drawImage(img,0,0,u,u);
+      }
+      await setMod(k,out,group,p.id);
+    }catch(e){}
     group.push(['textures/ui/cross_hair',{blob:p.files[0].blob,name:'cross_hair.png',preset:p.id}]);
   }else for(const k of fireKeys()){
     const f=p.files.find(x=>x.file&&k.endsWith('/'+x.file.toLowerCase()))||(k.endsWith('flame_atlas')?null:p.files.find(x=>!x.file));
@@ -825,7 +926,7 @@ async function usePreset(p){
   await put(group);say(`${p.name} sélectionné.`);
 }
 function marks(){
-  const cross=mods.get(keyOf(CROSS))?.preset,fire=fireKeys().map(k=>mods.get(k)?.preset).find(Boolean);
+  const cross=(mods.get('textures/ui/cross_hair')||mods.get(keyOf(CROSS)))?.preset,fire=fireKeys().map(k=>mods.get(k)?.preset).find(Boolean);
   document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===cross||b.dataset.preset===fire));
   document.querySelectorAll('[data-cross]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cross===cross));
   $('fireGo').setAttribute('aria-pressed',!!fire);
@@ -874,13 +975,16 @@ function listNames(){
 }
 async function writeNames(out){
   const list=Object.entries(renames);if(!list.length)return;
-  const paths=new Set(['texts/fr_FR.lang','texts/en_US.lang',...Object.keys(out.files).filter(n=>/^texts\/.+\.lang$/.test(n))]);
+  const paths=new Set(['texts/fr_FR.lang','texts/en_US.lang',...entries(out).filter(n=>/^texts\/.+\.lang$/.test(n))]);
   for(const p of paths){
     const lines=out.file(p)?(await out.file(p).async('string')).split(/\r?\n/):[];
     const kept=lines.filter(l=>!(l.split('=')[0] in renames));
     out.file(p,[...kept,...list.map(([k,v])=>`${k}=${v}`)].join('\n'));
   }
-  if(!out.file('texts/languages.json'))out.file('texts/languages.json','["en_US","fr_FR"]');
+  let known=[];
+  try{known=parseJSON(await out.file('texts/languages.json').async('string'))}catch(e){}
+  const wanted=[...new Set([...known,'en_US','fr_FR'])];
+  if(wanted.length!==known.length)out.file('texts/languages.json',JSON.stringify(wanted));
 }
 $('rename').onclick=()=>openNames().catch(fail);
 $('nq').oninput=listNames;
@@ -920,6 +1024,232 @@ $('pRange').oninput=()=>{$('fireH').value=$('pRange').value;fireLabel();fireArt(
 $('pApply').onclick=()=>{const p=flames()[$('pRange').value];if(p)usePreset(p).catch(fail)};
 $('pClose').onclick=()=>$('prevDlg').close();
 $('prevDlg').onclose=()=>clearInterval(timer);
+const BODY=[[8,8,8,8,24,4,0,1],[20,20,8,12,32,4,8,2],[44,20,4,12,52,0,8,2],[44,20,4,12,52,12,8,2,1],[4,20,4,12,12,4,20,3],[4,20,4,12,12,8,20,3,1]];
+let outfits=[];
+async function dress(){
+  const c=$('doll'),g=c.getContext('2d'),o=outfits[$('set').value]||{},u=8;
+  const art={};
+  for(const n of ['helmet','chest','legs','boots'])art[n]=o[n]?await load(o[n]):null;
+  g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;
+  for(const side of [0,1]){
+    const ox=34+side*164,oy=22;
+    for(const [fx,fy,w,h,bx,x,y,kind,flip] of BODY){
+      const sx=side?bx:fx,dx=side?16-x-w:x;
+      g.fillStyle=kind===1?'#c79a78':kind===2?'#4a8f9c':'#3c3f8f';g.fillRect(ox+dx*u,oy+y*u,w*u,h*u);
+      const layer=(img,grow)=>{
+        if(!img)return;
+        const k=img.width/64;g.save();g.translate(ox+dx*u-grow,oy+y*u-grow);
+        if(flip!==undefined?!side:side&&kind===3){g.translate(w*u+grow*2,0);g.scale(-1,1)}
+        g.drawImage(img,sx*k,fy*k,w*k,h*k,0,0,w*u+grow*2,h*u+grow*2);g.restore();
+      };
+      if(kind===1)layer(art.helmet,5);
+      else if(kind===2){if(y>=8&&w===8)layer(art.legs,2);layer(art.chest,4)}
+      else{layer(art.legs,2);layer(art.boots,4)}
+    }
+  }
+}
+async function slot(k,box){
+  const b=document.createElement('button');b.title=textures.get(k).split('/').pop();
+  const img=await load(k);if(!img)return;
+  b.append(img);b.onclick=()=>{$('wearDlg').close();openSheet(k).catch(fail)};box.append(b);
+}
+const PIECES=[['helmet',/helmet|casque/],['chest',/chestplate|chest|plastron/],['legs',/leggings|legs|jambiere/],['boots',/boots|botte/]];
+async function findOutfits(){
+  const found=new Map();
+  const get=name=>{if(!found.has(name))found.set(name,{name});return found.get(name)};
+  const resolve=path=>{const k=keyOf(String(path));return textures.has(k)?k:null};
+  for(const e of Object.values(zip.files)){
+    if(e.dir||!e.name.startsWith(root)||!/(^|\/)attachables\/.*\.json$/i.test(e.name))continue;
+    let d;try{d=parseJSON(await e.async('string'))['minecraft:attachable'].description}catch(x){continue}
+    const key=resolve(d.textures?.default),id=String(d.identifier||'').split(':').pop().toLowerCase();
+    const hint=id+' '+String(d.geometry?.default||'').toLowerCase(),piece=PIECES.find(x=>x[1].test(hint));
+    if(!key||!piece)continue;
+    get(id.replace(piece[1],'').replace(/^[_.]+|[_.]+$/g,'')||id)[piece[0]]=key;
+  }
+  for(const k of textures.keys()){
+    const m=k.match(/([^/]*?)(?:_layer)?_([12])$/);
+    if(!m||!/armou?r|armure/.test(k))continue;
+    const o=get(m[1]);
+    for(const n of m[2]==='1'?['helmet','chest','boots']:['legs'])o[n]||=k;
+  }
+  return [...found.values()];
+}
+const own=k=>k&&zip.file(root+textures.get(k));
+const mineFirst=o=>PIECES.some(([n])=>own(o[n]))?0:1;
+function syncSelects(){
+  const o=outfits[$('set').value]||{};
+  $('top').value=o.chest||o.helmet||o.boots||'';$('bottom').value=o.legs||'';
+}
+async function openWear(){
+  if(!zip)return say('Charge d’abord le pack.');
+  outfits=(await findOutfits()).sort((a,b)=>mineFirst(a)-mineFirst(b)||a.name.localeCompare(b.name));
+  $('set').replaceChildren(...outfits.map((o,i)=>new Option(o.name.replace(/_/g,' ')+(mineFirst(o)?' (Minecraft)':''),i)));
+  const wearable=[...textures].filter(([k])=>own(k)?!/textures\/(ui|gui|items|blocks|environment|particle)\//.test(k):/models\/armor/.test(k)).sort((a,b)=>(own(a[0])?0:1)-(own(b[0])?0:1));
+  for(const id of ['top','bottom'])$(id).replaceChildren(new Option('Aucune',''),...wearable.map(([k,p])=>new Option(p.replace(/^textures\//,''),k)));
+  syncSelects();
+  $('hot').replaceChildren();
+  for(const n of ['diamond_sword','bow_standby','apple_golden','ender_pearl','diamond_pickaxe','potion_bottle_splash_heal','totem'])if(textures.has('textures/items/'+n))await slot('textures/items/'+n,$('hot'));
+  await parts();await dress();$('wearDlg').showModal();
+}
+async function parts(){
+  const list=[['Modifier le haut',$('top').value],['Modifier les jambières',$('bottom').value]].filter(x=>x[1]);
+  $('wParts').replaceChildren(...list.map(([text,k])=>{
+    const b=document.createElement('button');b.textContent=text;
+    b.onclick=()=>{$('wearDlg').close();openSheet(k).catch(fail)};return b}));
+}
+$('wear').onclick=()=>openWear().catch(fail);
+$('set').onchange=()=>{syncSelects();parts().then(dress).catch(fail)};
+$('top').onchange=$('bottom').onchange=()=>{
+  const t=$('top').value,o={name:'choix libre',helmet:t,chest:t,boots:t,legs:$('bottom').value};
+  outfits=[...outfits.filter(x=>x.name!=='choix libre'),o];
+  $('set').querySelector('[data-free]')?.remove();
+  const opt=new Option('choix libre',outfits.length-1);opt.dataset.free=1;$('set').append(opt);$('set').value=outfits.length-1;
+  parts().then(dress).catch(fail);
+};
+$('wClose').onclick=()=>$('wearDlg').close();
+async function guide(){
+  if(await tx('kv','readonly',s=>s.get('guided')))return;
+  await tx('kv','readwrite',s=>s.put(true,'guided'));
+  showGuide();
+}
+function showGuide(){
+  popup('Installer ton pack','1. Dans Minecraft, supprime le pack du serveur déjà téléchargé (Paramètres > Stockage).\n2. Ouvre le fichier .mcpack téléchargé : Minecraft l’importe.\n3. Rejoins le serveur.\n\nQuand le serveur évolue, reviens ici et fais la mise à jour.');
+}
+$('howto').onclick=showGuide;
+const stale=()=>remote&&installed&&remote.hash!==installed.hash&&newer(remote.version,installed.version)>=0;
+async function refreshRemote(){
+  const r=await fetch('pack.mcpack',{cache:'no-cache'}).catch(()=>null);
+  if(r&&r.ok)remote=await inspect(await r.blob());
+}
+async function changeRow(k,m){
+  const row=document.createElement('div'),a=document.createElement('canvas'),b=document.createElement('canvas'),t=document.createElement('span'),x=document.createElement('button');
+  const p=textures.get(k),before=await original(k).then(v=>toCanvas(v,p)).catch(()=>null),after=await toCanvas(m.blob,m.name).catch(()=>null);
+  paint(a,before);paint(b,after);row.className='change';t.textContent=p.split('/').pop().replace(IMG,'').replace(/_/g,' ');
+  const note=after?problem(before,after):'';
+  if(note)t.append(Object.assign(document.createElement('small'),{textContent:note}));
+  x.textContent='×';x.title='Retirer ce changement';x.onclick=()=>put([[k]]).then(()=>{row.remove();recapInfo();render()}).catch(fail);
+  row.append(a,'→',b,t,x);return row;
+}
+function recapInfo(){
+  const names=Object.keys(renames).length,old=stale();
+  $('rInfo').textContent=old?`Ton pack est en version ${installed.version}, le serveur est en ${remote.version}. Fais la mise à jour avant de télécharger.`
+    :`Version ${installed.version} · ${mods.size} texture(s) modifiée(s) · ${names} nom(s) changé(s)${mods.size>60?' · les 60 premières sont affichées':''}`;
+  $('rUpdate').hidden=!old;$('rGo').hidden=!!old;
+}
+async function openRecap(){
+  if(!zip)return say('Charge d’abord le pack du serveur.');
+  say('Vérification du pack…');await refreshRemote().catch(()=>{});
+  const rows=[];
+  for(const [k,m] of [...mods].filter(x=>textures.has(x[0])).slice(0,60))rows.push(await changeRow(k,m));
+  $('rList').replaceChildren(...rows);recapInfo();$('recap').showModal();
+}
+$('rClose').onclick=()=>$('recap').close();
+$('rGo').onclick=()=>{$('recap').close();once(build)};
+$('rUpdate').onclick=async()=>{$('recap').close();try{await setPack(remote.blob,'Mise à jour faite')}catch(e){fail(e)}};
+
+let saved={},profile='1',armedDel=0;
+function listProfiles(){
+  if(!saved[profile])saved[profile]={};
+  $('profile').replaceChildren(...Object.keys(saved).map(id=>new Option(`Profil ${id} : ${id===profile?$('packName').value:saved[id].pack||'Mon pack'}`,id)));
+  $('profile').value=profile;$('pDel').disabled=Object.keys(saved).length<2;
+}
+const keep=()=>tx('kv','readwrite',s=>{s.put(saved,'profiles');return s.put(profile,'profile')});
+async function load_(id){
+  const data=saved[id];
+  await tx('mods','readwrite',s=>{s.clear();for(const [k,m] of data.mods||[])s.put(m,k)});
+  mods=new Map(data.mods||[]);
+  renames={...data.renames};profile=id;history=[];$('back').disabled=true;
+  $('packName').value=data.pack||'Mon pack';
+  await tx('kv','readwrite',s=>{s.put(renames,'names');return s.put($('packName').value,'name')});
+  await keep();listProfiles();render();say(`Profil ${id} chargé.`);
+}
+const stash=()=>saved[profile]={mods:[...mods],renames:{...renames},pack:$('packName').value};
+$('profile').onchange=async e=>{const id=e.target.value;stash();await keep();await load_(id).catch(fail)};
+$('pAdd').onclick=async()=>{
+  stash();const id=String(Math.max(...Object.keys(saved).map(Number))+1);
+  saved[id]={...saved[profile],pack:$('packName').value+' (copie)'};await keep();await load_(id).catch(fail);
+};
+$('pDel').onclick=async()=>{
+  if(Date.now()-armedDel>4000){armedDel=Date.now();return say('Clique encore une fois pour supprimer ce profil.')}
+  delete saved[profile];await load_(Object.keys(saved)[0]).catch(fail);
+};
+let spin=0;
+function animate(){
+  clearInterval(spin);
+  const c=$('anim'),b=base,frames=b?b.height/b.width:0;
+  c.hidden=!(frames>1&&Number.isInteger(frames));
+  if(c.hidden)return;
+  c.width=c.height=b.width;let f=0;
+  const tick=()=>c.getContext('2d').putImageData(b,0,-(f++%frames)*b.width);
+  tick();spin=setInterval(tick,100);
+}
+$('sheet').addEventListener('close',()=>clearInterval(spin));
+function remap(im,w,h,from){
+  const out=new ImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const [a,b]=from(x,y);
+    if(a>=0&&b>=0&&a<im.width&&b<im.height)out.data.set(im.data.subarray((b*im.width+a)*4,(b*im.width+a)*4+4),(y*w+x)*4);
+  }
+  return out;
+}
+function cut(im,area){
+  const {width:w,height:h,data:d}=im;
+  if(area){for(let i=0;i<area.length;i++)if(area[i])d[i*4+3]=0;return im}
+  const todo=[],seen=new Uint8Array(w*h),corners=[0,w-1,(h-1)*w,w*h-1].filter(i=>d[i*4+3]);
+  for(const start of corners){
+    const c=[d[start*4],d[start*4+1],d[start*4+2]];todo.push(start);
+    while(todo.length){
+      const i=todo.pop();
+      if(seen[i]||Math.hypot(d[i*4]-c[0],d[i*4+1]-c[1],d[i*4+2]-c[2])>40)continue;
+      seen[i]=1;const x=i%w;
+      if(x)todo.push(i-1);if(x<w-1)todo.push(i+1);if(i>=w)todo.push(i-w);if(i<w*(h-1))todo.push(i+w);
+    }
+  }
+  for(let i=0;i<seen.length;i++)if(seen[i])d[i*4+3]=0;
+  return im;
+}
+async function operate(op){
+  const k=current,im=await raw(k),{width:w,height:h}=im;let out;
+  if(op==='flip')out=remap(im,w,h,(x,y)=>[w-1-x,y]);
+  else if(op==='turn')out=remap(im,h,w,(x,y)=>[y,h-1-x]);
+  else if(op==='clear')out=cut(im,chosen());
+  else{
+    const o=await toCanvas(await original(k),textures.get(k)),z=Math.min(o.width/w,o.height/h);
+    if(o.width===w&&o.height===h)return say('L’image a déjà la bonne taille.');
+    const dx=(o.width-w*z)/2,dy=(o.height-h*z)/2;
+    out=remap(im,o.width,o.height,(x,y)=>[Math.floor((x+.5-dx)/z),Math.floor((y+.5-dy)/z)]);
+  }
+  if(isTGA(k))await put([asTGA(k,out)]);
+  else{const c=canvas(out.width,out.height);c.getContext('2d').putImageData(out,0,0);await setMod(k,c)}
+  render();if($('sheet').open)await openSheet(k);say('Retouche appliquée.');
+}
+document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>operate(b.dataset.op).catch(fail));
+let selecting=false,selected=new Set();
+const count=()=>$('bCount').textContent=`${selected.size} choisie(s)`;
+function mark(k,tile){selected.has(k)?selected.delete(k):selected.add(k);tile.classList.toggle('sel',selected.has(k));count()}
+function setSelecting(on){
+  selecting=on;selected.clear();$('bulkBar').hidden=!on;$('multi').setAttribute('aria-pressed',on);$('bHue').value=0;count();render();
+}
+$('multi').onclick=()=>setSelecting(!selecting);
+$('bDone').onclick=()=>setSelecting(false);
+$('bAll').onclick=()=>{$('grid').querySelectorAll('.tile').forEach(t=>{selected.add(t.dataset.k);t.classList.add('sel')});count()};
+$('bReset').onclick=()=>put([...selected].map(k=>[k])).then(render).catch(fail);
+$('bFav').onclick=async()=>{selected.forEach(k=>favs.add(k));await tx('kv','readwrite',s=>s.put([...favs],'favs'));refresh();say(`${selected.size} texture(s) en favoris.`)};
+$('bTint').onclick=async()=>{try{
+  if(!selected.size)return say('Coche au moins une texture.');
+  if($('bHue').value==='0')return say('Règle d’abord la teinte.');
+  const set={h:$('bHue').value*Math.PI/180,s:1},group=[];
+  for(const k of selected){say(`Recoloration ${group.length+1} / ${selected.size}`);await recolor(k,set,group).catch(()=>{})}
+  await put(group);render();say(`${group.length} texture(s) recolorée(s).`);
+}catch(e){fail(e)}};
+addEventListener('keydown',e=>{if(e.key==='/'&&!document.querySelector('dialog[open]')&&!/text|search/.test(e.target.type)){e.preventDefault();$('q').focus()}});
+addEventListener('scroll',()=>$('top_').hidden=scrollY<700,{passive:true});
+$('top_').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+addEventListener('unhandledrejection',e=>fail(e.reason||new Error('inconnue')));
+$('wOk').onclick=()=>{$('welcome').hidden=true;tx('kv','readwrite',s=>s.put(true,'welcomed')).catch(fail)};
+if(channel)channel.onmessage=()=>document.querySelector('dialog[open]')
+  ?popup('Modifié dans un autre onglet','Recharge la page pour ne pas écraser tes changements.',async()=>location.reload(),'Recharger'):location.reload();
+addEventListener('beforeunload',e=>{if(!db&&mods.size)e.preventDefault()});
 let queue=[];
 function nextPlace(){
   if(!queue.length)return $('place').close();
@@ -949,12 +1279,20 @@ $('place').oncancel=()=>queue=[];
       favs=new Set(await tx('kv','readonly',s=>s.get('favs'))||[]);
       renames=await tx('kv','readonly',s=>s.get('names'))||{};
       $('packName').value=await tx('kv','readonly',s=>s.get('name'))||'Mon pack';
+      saved=await tx('kv','readonly',s=>s.get('profiles'))||{};
+      profile=await tx('kv','readonly',s=>s.get('profile'))||'1';
       const cached=await tx('kv','readonly',s=>s.get('pack'));
-      if(cached){installed=await inspect(cached);await readPack(cached);refresh();say(`Version ${installed.version}, ${mods.size} modifiées`)}
+      if(cached)try{installed=await inspect(cached);await readPack(cached);refresh();hideLoader();say(`Version ${installed.version}, ${mods.size} modifiées`)}
+      catch(e){installed=null;zip=null;textures=new Map();await tx('kv','readwrite',s=>s.delete('pack'))}
     }
+    listProfiles();
     await check(false);
+    if(zip&&!(await tx('kv','readonly',s=>s.get('welcomed'))))$('welcome').hidden=false;
+    if(!zip)emptyState();
     if(!zip)say('Aucun pack.mcpack trouvé. Utilise « Transmettre le pack Paladium ».');
-  }catch(e){fail(e)}
+  }catch(e){fail(e);why=`pack.mcpack est illisible : ${e.message}`;if(!zip)emptyState()}
+  hideLoader();
+  if(!db)say('Ce navigateur ne peut pas garder tes changements : télécharge ton pack avant de fermer.');
 })();
 </script>
 </body>
