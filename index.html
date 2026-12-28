@@ -118,14 +118,63 @@ body:has(#bulkBar:not([hidden])) #status[popover]{bottom:96px}
 .panel{margin:14px 20px 0;padding:16px;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);grid-column:1/-1}
 .panel ol{margin:8px 0 12px;padding-left:20px;line-height:1.7}#grid .panel{margin:20px 0}
 @media(max-width:720px){.panel{margin:10px 10px 0}}
+:root{--bg:#0b0716;--surf:#171029;--line:#33245a;--ink:#f1ecff;--soft:#a99bd0;--acc:#b45cff;--on:#14001f;--chk:#251a40;--grass:#7be04a;--shadow:0 6px 18px #0006;color-scheme:dark}
+:root.light{--bg:#f3effc;--surf:#fff;--line:#e0d8f5;--ink:#1a1430;--soft:#685d88;--acc:#7c1fe0;--on:#fff;--chk:#e8e2f7;--grass:#2f8512;--shadow:0 4px 14px #2a10601a;color-scheme:light}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 520px at 80% -10%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 70%),radial-gradient(700px 500px at 0 100%,color-mix(in srgb,var(--grass) 14%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--acc) 9%,transparent) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,color-mix(in srgb,var(--acc) 9%,transparent) 1px,transparent 1px) 0 0/40px 40px}
+#fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#fx i{position:absolute;bottom:-30px;left:var(--x);width:var(--s);height:var(--s);background:var(--acc);box-shadow:0 0 14px var(--acc);opacity:0;animation:rise var(--t) linear var(--d) infinite}
+@keyframes rise{10%{opacity:.45}to{transform:translateY(-110vh) rotate(180deg);opacity:0}}
+aside{background:color-mix(in srgb,var(--surf) 82%,transparent);backdrop-filter:blur(12px)}
+#hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 20px 0;padding:18px 26px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 34%,var(--surf)),var(--surf) 65%);box-shadow:0 0 36px color-mix(in srgb,var(--acc) 25%,transparent)}
+#hero h2{display:block;margin:0;font-size:34px;line-height:1.1}#hero em{font-style:normal;color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 70%,transparent)}
+#hero p{margin:8px 0 0;color:var(--soft)}#hero #heroStats{color:var(--grass);font-weight:600}
+.stage{position:relative;width:270px;height:172px;perspective:700px}
+.cube{position:absolute;left:92px;top:46px;width:88px;height:88px;transform-style:preserve-3d;animation:spin 16s linear infinite}
+.cube canvas{position:absolute;width:88px;height:88px;image-rendering:pixelated;background:var(--chk)}
+.cube canvas:nth-child(1){transform:translateZ(44px)}.cube canvas:nth-child(2){transform:rotateY(90deg) translateZ(44px);filter:brightness(.75)}
+.cube canvas:nth-child(3){transform:rotateY(180deg) translateZ(44px)}.cube canvas:nth-child(4){transform:rotateY(270deg) translateZ(44px);filter:brightness(.75)}
+.cube canvas:nth-child(5){transform:rotateX(90deg) translateZ(44px);filter:brightness(1.15)}
+@keyframes spin{from{transform:rotateX(-26deg) rotateY(0)}to{transform:rotateX(-26deg) rotateY(360deg)}}
+.float{position:absolute;width:48px;height:48px;image-rendering:pixelated;filter:drop-shadow(0 0 9px var(--acc));animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-11px) rotate(7deg)}}
+.tile{animation:pop .3s ease-out backwards}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.95)}}
+.tile:hover{box-shadow:0 0 0 1px var(--acc),0 10px 26px color-mix(in srgb,var(--acc) 40%,transparent)}
+#grid h2::before{content:"";width:10px;height:10px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+#grid h2::after{background:linear-gradient(90deg,var(--acc),transparent)}
+#dl{animation:glow 2.6s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 26px var(--acc)}}
+nav button{justify-content:flex-start}nav small{margin-left:auto}.ic{width:18px;height:18px;image-rendering:pixelated;flex:none}
+footer{padding:14px 20px 34px;text-align:center;color:var(--soft);font-size:12px}footer a{color:var(--acc)}
+.burst{position:fixed;width:10px;height:10px;z-index:20;pointer-events:none}
+@media(max-width:720px){#hero{margin:10px 10px 0;padding:14px;justify-content:center;text-align:center}#hero h2{font-size:25px}.stage{zoom:.72}#theme{grid-column:1/-1}.ic{align-self:center}}
+@media(prefers-reduced-motion:reduce){#fx{display:none}.cube,.float,.tile,#dl{animation:none!important}.cube{transform:rotateX(-26deg) rotateY(-35deg)}}
+.badge{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;font-size:12px;text-align:left}
+.badge::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--grass);box-shadow:0 0 10px var(--grass)}
+.badge.late{border-color:#ffb52e}.badge.late::before{background:#ffb52e;box-shadow:0 0 10px #ffb52e;animation:blink 1.2s infinite}.badge.unknown::before{background:var(--soft);box-shadow:none}
+@keyframes blink{50%{opacity:.3}}
+.tile[data-tier]::before{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--r);box-shadow:0 0 12px var(--r)}
+[data-tier=wood]{--r:#b07d43}[data-tier=stone]{--r:#a3a3a3}[data-tier=chain]{--r:#8c93a3}[data-tier=iron]{--r:#e8e8e8}[data-tier=copper]{--r:#e68a5c}[data-tier=gold]{--r:#ffd83d}[data-tier=diamond]{--r:#3fe6da}[data-tier=netherite]{--r:#9a6f96}[data-tier=paladium]{--r:#a64dff}[data-tier=titane]{--r:#6fd0ff}[data-tier=amethyst]{--r:#d08cff}[data-tier=endium]{--r:#ff5fb0}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:8px}
+.cube,.float{cursor:pointer}.float:hover{filter:drop-shadow(0 0 16px var(--grass))}
+#hero.sky{background-size:cover;background-position:center}#hero.sky h2,#hero.sky p{text-shadow:0 2px 8px #000}#hero.sky h2,#hero.sky p:not(#heroStats){color:#fff}
+dialog{border-color:color-mix(in srgb,var(--acc) 50%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 18%,var(--surf)),var(--surf) 150px);box-shadow:0 0 50px color-mix(in srgb,var(--acc) 30%,transparent)}dialog[open]{animation:pop .22s ease-out}
+.panel ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;list-style:none;padding:0;counter-reset:n}.panel li{counter-increment:n;padding:12px;border-radius:12px;background:var(--chk)}.panel li::before{content:counter(n);display:block;font-size:26px;font-weight:700;color:var(--acc)}
+.block{width:44px;height:44px;margin:14px;position:relative;transform-style:preserve-3d;animation:spin 3s linear infinite}
+.block i{position:absolute;inset:0;background:linear-gradient(#5fbf3a 0 28%,#4a9a2c 0 34%,#8a5a32 0 68%,#74482a 0)}
+.block i:nth-child(1){transform:translateZ(22px)}.block i:nth-child(2){transform:rotateY(90deg) translateZ(22px);filter:brightness(.75)}.block i:nth-child(3){transform:rotateY(180deg) translateZ(22px)}.block i:nth-child(4){transform:rotateY(270deg) translateZ(22px);filter:brightness(.75)}.block i:nth-child(5){transform:rotateX(90deg) translateZ(22px);background:conic-gradient(#6fd044 25%,#58b036 0 50%,#6fd044 0 75%,#58b036 0) 0 0/22px 22px}
+@media(max-width:720px){.badge{grid-column:1/-1;margin:0}}
+@media(prefers-reduced-motion:reduce){.block,.badge::before,dialog[open]{animation:none!important}.block{transform:rotateX(-26deg) rotateY(-35deg)}}
+@media(max-width:720px){.profile,.badge,#theme,details{grid-column:auto}details[open]{grid-column:1/-1}aside>button,.badge,.profile>*,details{font-size:12px}aside>button{margin:0;padding:6px 8px}.profile>*{padding:5px 8px}details{padding:6px 0;text-align:center}}
 </style>
 </head>
 <body>
-<div id="loader"><img src="logo.png" alt="CreatePack"><p id="lText" role="status">Chargement…</p><progress id="lBar" max="100" aria-label="Progression"></progress></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="loader"><img src="logo.png" alt="CreatePack"><div class="block" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p id="lText" role="status">Chargement…</p><progress id="lBar" max="100" aria-label="Progression"></progress></div>
 <aside>
   <h1><img src="logo.png" alt="">CreatePack</h1>
   <nav id="nav" aria-label="Catégories"></nav>
+  <button id="pstate" class="badge" hidden></button>
   <div class="profile"><select id="profile" aria-label="Profil"></select><button id="pAdd" title="Dupliquer ce profil">+</button><button id="pDel" title="Supprimer ce profil">×</button></div>
+  <button id="theme"></button>
   <button id="howto">Comment installer ?</button>
   <button id="check">Vérifier les mises à jour</button>
   <details><summary>Options avancées</summary>
@@ -148,6 +197,11 @@ body:has(#bulkBar:not([hidden])) #status[popover]{bottom:96px}
   <button id="dl">Télécharger mon pack</button>
 </header>
 <p id="status" role="status">Chargement…</p>
+<section id="hero" hidden>
+  <div><h2>Crée <em>ton</em> pack</h2><p>Change tes textures, télécharge, joue.</p><p id="heroStats"></p></div>
+  <div class="stage" aria-hidden="true"><div class="cube"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+    <canvas class="float" style="left:14px;top:14px"></canvas><canvas class="float" style="left:26px;top:108px;animation-delay:-1s"></canvas><canvas class="float" style="right:6px;top:8px;animation-delay:-2s"></canvas><canvas class="float" style="right:16px;top:106px;animation-delay:-2.7s"></canvas></div>
+</section>
 <div class="panel" id="welcome" hidden><b>Crée ton pack en 3 étapes</b><ol><li>Choisis ton viseur, tes flammes et ton ciel.</li><li>Clique sur une texture pour la changer.</li><li>Télécharge ton pack et ouvre-le dans Minecraft.</li></ol><button id="wOk">Compris</button></div>
 <div id="subs"></div>
 <section id="studio">
@@ -164,6 +218,7 @@ body:has(#bulkBar:not([hidden])) #status[popover]{bottom:96px}
 </section>
 <main id="grid"></main>
 <button id="more" hidden>Afficher plus</button>
+<footer>CreatePack · ZhariFR · <a href="LICENSE.txt" target="_blank">Licence</a></footer>
 </div>
 <dialog id="sheet">
   <div class="nav2"><button id="prev" aria-label="Texture précédente">←</button><h2 id="sName"></h2><button id="next" aria-label="Texture suivante">→</button></div><p id="sPath"></p>
@@ -198,6 +253,7 @@ if(!window.JSZip){$('lText').textContent='Une partie du site n’a pas pu se cha
 const IMG=/\.(png|tga|jpe?g)$/i;
 let zip=null, root='', textures=new Map(), mods=new Map(), limit=300, target=null, db=null;
 let quiet=0;
+let deco=0;
 const say=t=>{const el=$('status');el.textContent=t;el.classList.add('on');try{el.popover='manual';el.hidePopover();el.showPopover()}catch(x){}clearTimeout(quiet);quiet=setTimeout(()=>el.classList.remove('on'),6000)};
 const keyOf=p=>p.replace(IMG,'').toLowerCase();
 
@@ -356,6 +412,8 @@ function makeTile(k){
   const b=document.createElement('button');b.className='slot';b.title=p;
   b.onclick=()=>selecting?mark(k,t):openSheet(k).catch(fail);
   t.classList.toggle('sel',selected.has(k));
+  const name=k.split('/').pop(),tier=/sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots|apple|hammer/.test(name)&&name.match(GLOW);
+  if(tier)t.dataset.tier=tier[0];
   const n=document.createElement('div');n.className='name';n.textContent=p.split('/').pop().replace(IMG,'').replace(/_/g,' ');
   const o=document.createElement('small');o.textContent=(favs.has(k)?'★ ':'')+(zip.file(root+p)?'Serveur':'Minecraft');n.append(o);
   t.append(b,n);
@@ -376,7 +434,7 @@ function render(){
   const q=$('q').value.toLowerCase().trim(),only=$('only').checked;
   const all=[...textures].filter(([k,p])=>(!q||match(q,k,p))&&(!only||mods.has(k))).map(x=>x[0]);
   const reco=view==='reco'&&!q&&!only,cats=!q&&GROUPS[view];
-  $('studio').hidden=!reco||!zip;
+  $('studio').hidden=!reco||!zip;$('hero').hidden=!reco||!zip;
   $('subs').replaceChildren(...(cats&&cats.length>1?['',...cats].map(c=>{
     const b=document.createElement('button');b.textContent=c||'Tout';b.setAttribute('aria-current',c===part);
     b.onclick=()=>{part=c;limit=300;render()};return b}):[]));
@@ -396,14 +454,63 @@ function render(){
   $('more').hidden=total<=limit;
   tally();
 }
-function tally(){marks();$('dl').textContent=mods.size?`Télécharger mon pack (${mods.size})`:'Télécharger mon pack'}
+function tally(){marks();decorate();badge();$('dl').textContent=mods.size?`Télécharger mon pack (${mods.size})`:'Télécharger mon pack'}
+const ICONS={reco:'items/totem',fav:'items/apple_golden',Combat:'items/diamond_sword',Armures:'items/diamond_chestplate',Objets:'items/apple',Monde:'blocks/crafting_table_front','Créatures':'items/egg',Interface:'ui/heart',Divers:'items/ender_pearl',all:'items/book_normal'};
+function icon(el,key){
+  let c=el.querySelector('canvas.ic');
+  if(!c){c=document.createElement('canvas');c.className='ic';el.prepend(c)}
+  load('textures/'+key).then(img=>img&&paint(c,img));
+}
+const BLOCKS=[['crafting_table_front','crafting_table_side','crafting_table_top'],['tnt_side','tnt_side','tnt_top'],['diamond_block','diamond_block','diamond_block'],['furnace_front_off','furnace_side','furnace_top'],['bookshelf','bookshelf','planks_oak']];
+const ITEMS=['diamond_sword','diamond_pickaxe','apple_golden','ender_pearl'];
+const GLOW=/wood|stone|chain|iron|copper|gold|diamond|netherite|paladium|titane|amethyst|endium/;
+let cube=0,skyShown='';
+function badge(){
+  const b=$('pstate');
+  if(!installed){b.hidden=true;return}
+  const late=stale();
+  b.hidden=false;b.className='badge'+(late?' late':remote?'':' unknown');
+  b.textContent=late?`Mise à jour ${remote.version} disponible`:remote?`Pack à jour · v${installed.version}`:`Version ${installed.version}, non vérifiée`;
+}
+async function paintSky(){
+  const k=keyOf(SKY[0]),m=mods.get(k),key=m?String(m.blob.size)+$('skyA').value+$('skyB').value:'';
+  if(key===skyShown)return;
+  skyShown=key;
+  const c=m&&await load(k),hero=$('hero');
+  hero.classList.toggle('sky',!!c);
+  hero.style.backgroundImage=c?`linear-gradient(90deg,#0008,#0000 70%),url(${c.toDataURL()})`:'';
+}
+function decorate(){
+  clearTimeout(deco);
+  deco=setTimeout(async()=>{
+    if(!zip||$('hero').hidden)return;
+    $('heroStats').textContent=`${textures.size} textures · version ${installed?.version} · ${mods.size} modifiée(s)`;
+    const [front,side,top]=BLOCKS[cube];
+    const keys=[...[front,side,front,side,top].map(n=>'blocks/'+n),...ITEMS.map(n=>'items/'+n)];
+    [['[data-tab=cCross]','items/spyglass'],['[data-tab=cFire]','items/flint_and_steel'],['[data-tab=cSky]','items/elytra'],['#wear','items/diamond_chestplate']].forEach(([q,k])=>icon(document.querySelector(q),k));
+    await paintSky();
+    const cv=$('hero').querySelectorAll('canvas');
+    for(let i=0;i<cv.length;i++){const img=await load('textures/'+keys[i]);if(img)paint(cv[i],img)}
+  },80);
+}
+function burst(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const r=$('dl').getBoundingClientRect();
+  for(let i=0;i<44;i++){
+    const e=document.createElement('b'),a=Math.random()*Math.PI*2,d=70+Math.random()*230;
+    e.className='burst';e.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${['var(--acc)','var(--grass)','#fff','#ffb52e'][i%4]}`;
+    document.body.append(e);
+    e.animate([{opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+150}px) rotate(360deg)`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>e.remove();
+  }
+}
 function refresh(){
   const count={};textures.forEach(p=>count[catOf(p)]=(count[catOf(p)]||0)+1);
   const items=[['reco','Recommandé',''],['fav','Favoris',favs.size],
     ...Object.entries(GROUPS).map(([g,c])=>[g,g,c.reduce((n,x)=>n+(count[x]||0),0)]).filter(x=>x[2]),['all','Tout voir',textures.size]];
   $('nav').replaceChildren(...items.map(([id,label,n])=>{
     const b=document.createElement('button'),sm=document.createElement('small');b.textContent=label;sm.textContent=n;b.append(sm);
-    b.setAttribute('aria-current',id===view);b.onclick=()=>{view=id;part='';limit=300;$('q').value='';refresh();scrollTo(0,0)};return b}));
+    b.setAttribute('aria-current',id===view);
+    icon(b,ICONS[id]);b.onclick=()=>{view=id;part='';limit=300;$('q').value='';refresh();scrollTo(0,0)};return b}));
   render();
 }
 
@@ -760,6 +867,7 @@ async function build(){
   const progress=m=>{const v=Math.floor(m.percent/10)*10;if(v!==step){step=v;say(`Création du pack… ${v} %`)}};
   download(await out.generateAsync({type:'blob',compression:'DEFLATE'},progress),name.replace(/[\\/:*?"<>|]/g,'_')+'.mcpack');
   say(`Pack complet téléchargé, avec ${mods.size} texture(s) modifiée(s).`);
+  burst();
   await guide();
 }
 
@@ -869,7 +977,7 @@ function emptyState(){
 async function check(manual){
   const r=await fetch('pack.mcpack',{cache:'no-cache'}).catch(()=>null);
   if(!r||!r.ok){why=r?`Le fichier pack.mcpack est introuvable sur le site (erreur ${r.status}).`:'La connexion a échoué.';if(manual)popup('Vérification impossible','Aucun pack.mcpack trouvé sur le site.');return}
-  remote=await inspect(await readBody(r));
+  remote=await inspect(await readBody(r));setTimeout(badge);
   if(!installed){await setPack(remote.blob,'Pack du serveur chargé');return}
   const order=newer(remote.version,installed.version);
   if(remote.hash!==installed.hash&&order>=0)popup('Faire la mise à jour',`Ta version : ${installed.version}\nVersion disponible : ${remote.version}\nTes textures sont conservées.`,()=>setPack(remote.blob,'Mise à jour faite'));
@@ -1119,7 +1227,7 @@ $('howto').onclick=showGuide;
 const stale=()=>remote&&installed&&remote.hash!==installed.hash&&newer(remote.version,installed.version)>=0;
 async function refreshRemote(){
   const r=await fetch('pack.mcpack',{cache:'no-cache'}).catch(()=>null);
-  if(r&&r.ok)remote=await inspect(await r.blob());
+  if(r&&r.ok){remote=await inspect(await r.blob());badge()}
 }
 async function changeRow(k,m){
   const row=document.createElement('div'),a=document.createElement('canvas'),b=document.createElement('canvas'),t=document.createElement('span'),x=document.createElement('button');
@@ -1250,6 +1358,17 @@ $('wOk').onclick=()=>{$('welcome').hidden=true;tx('kv','readwrite',s=>s.put(true
 if(channel)channel.onmessage=()=>document.querySelector('dialog[open]')
   ?popup('Modifié dans un autre onglet','Recharge la page pour ne pas écraser tes changements.',async()=>location.reload(),'Recharger'):location.reload();
 addEventListener('beforeunload',e=>{if(!db&&mods.size)e.preventDefault()});
+for(let i=0;i<16;i++){
+  const c=document.createElement('i');c.style.cssText=`--x:${(i*61)%100}%;--s:${6+(i*7)%14}px;--t:${14+(i*5)%16}s;--d:-${(i*3.7)%20}s`;$('fx').append(c);
+}
+let light=false;
+try{light=localStorage.getItem('theme')==='light'}catch(e){}
+const skin=()=>{document.documentElement.classList.toggle('light',light);$('theme').textContent=light?'Thème sombre':'Thème clair'};
+$('theme').onclick=()=>{light=!light;skin();try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}};
+skin();
+$('pstate').onclick=()=>{say('Vérification…');check(true).then(badge).catch(fail)};
+document.querySelector('.cube').onclick=()=>{cube=(cube+1)%BLOCKS.length;decorate()};
+document.querySelectorAll('.float').forEach((c,i)=>c.onclick=()=>{const k='textures/items/'+ITEMS[i];if(textures.has(k))openSheet(k).catch(fail)});
 let queue=[];
 function nextPlace(){
   if(!queue.length)return $('place').close();
